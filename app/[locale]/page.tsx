@@ -36,8 +36,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <span className="eyebrow text-[0.62rem] text-black">{d.hero.eyebrow}</span>
             </p>
             <h1 className="display mt-7 text-[clamp(4.2rem,15vw,11rem)] !leading-[0.98]">
-              <span className="ink block text-white">{d.hero.title[0]}</span>
-              <span className="ink block text-gold">{d.hero.title[1]}</span>
+              {d.hero.title.map((line, l) => (
+                <span key={l} className={`ink block ${l ? "text-gold" : "text-white"}`}>
+                  {line.split(" ").map((w, k) => <span key={k} className="pop mr-[0.18em] inline-block last:mr-0" style={{ animationDelay: `${0.15 + (l * 2 + k) * 0.14}s` }}>{w}</span>)}
+                </span>
+              ))}
             </h1>
             <p className="mt-7 max-w-md border-l-4 border-black bg-black/25 py-2 pl-4 pr-3 text-base font-semibold leading-relaxed text-white sm:text-lg">{d.hero.lead}</p>
             <div className="mt-9 flex flex-wrap gap-4">
