@@ -1,0 +1,11 @@
+import type { Metadata } from "next";
+import { Big_Shoulders, Manrope } from "next/font/google";
+import "../globals.css";
+
+const display = Big_Shoulders({ subsets: ["latin", "latin-ext"], weight: ["800"], variable: "--font-display" });
+const sans = Manrope({ subsets: ["latin", "latin-ext"], weight: ["400", "600", "700"], variable: "--font-sans" });
+export const metadata: Metadata = { title: "KEHANET · Panel", robots: { index: false, follow: false } };
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="tr" className={`${display.variable} ${sans.variable}`}><body><main className="mx-auto max-w-4xl px-4 py-10">{children}</main></body></html>;
+}
