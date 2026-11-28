@@ -37,15 +37,18 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
             <img src={img[x.slug]!} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity transition-opacity duration-300 group-hover:opacity-40" />
           )}
+          <span className="display pointer-events-none absolute right-3 top-3 text-[4.5rem] leading-none opacity-[0.14]" aria-hidden>{["01", "02", "03"][["daily", "predict", "play"].indexOf(x.slug)]}</span>
           <div className="relative flex items-start justify-between gap-3">
             <svg viewBox="0 0 24 24" className="size-7 sm:size-9" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[x.slug]} /></svg>
-            {x.badge && <span className="border-2 border-black bg-white px-2 py-0.5 text-xs font-extrabold text-black">{x.badge}</span>}
+            {x.badge && <span className="mr-14 border-[2px] border-black bg-white px-2 py-0.5 text-xs font-extrabold text-black shadow-[2px_2px_0_#000]">{x.badge}</span>}
           </div>
           <p className="display relative mt-3 text-4xl sm:mt-auto sm:text-5xl">{x.t[0]}</p>
           <p className="relative mt-1 text-sm font-semibold opacity-80">{x.t[1]}</p>
           <div className="relative mt-4 flex items-center justify-between gap-3 border-t-2 border-current/20 pt-3">
             <span className={`text-xs font-bold ${x.done ? "" : "opacity-80"}`}>{x.status}</span>
-            <span className="text-xs font-extrabold uppercase tracking-[0.2em] transition-transform group-hover:translate-x-1">{d.go} →</span>
+            <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em]">{d.go}
+              <span className="grid size-8 place-items-center border-[2px] border-black bg-white text-black shadow-[2px_2px_0_#000] transition-transform group-hover:translate-x-1">→</span>
+            </span>
           </div>
         </Link>
       ))}
