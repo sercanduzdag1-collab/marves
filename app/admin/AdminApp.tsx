@@ -37,7 +37,12 @@ function Login({ sb }: { sb: SB }) {
     <form className="plate mx-auto mt-20 max-w-sm space-y-4 p-7" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true); setError("");
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) setError("Giriş yapılamadı. E-posta ya da şifre yanlış."); setBusy(false);
+      if (error) setError(
+        /not confirmed/i.test(error.message) || error.code === "email_not_confirmed" ? "Bu hesabın e-postası onaylanmamış. Supabase'de kullanıcıyı \"Auto Confirm User\" işaretli olarak yeniden oluşturun."
+        : /invalid login|invalid_credentials/i.test(error.message + (error.code ?? "")) ? "E-posta ya da şifre yanlış."
+        : /rate|too many/i.test(error.message) ? "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin."
+        : "Giriş yapılamadı: " + error.message);
+      setBusy(false);
     }}>
       <h1 className="display text-4xl">Panel</h1>
       <input className="field" type="email" autoComplete="username" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} required />
