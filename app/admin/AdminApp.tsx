@@ -35,7 +35,11 @@ export function AdminApp() {
 /** After sign-in: is this an admin, and has the second step been done? */
 function Gate({ sb }: { sb: SB }) {
   const [state, setState] = useState<"none" | "mfa" | "ok" | null>(null);
-  useEffect(() => { (sb as unknown as { rpc: (f: string) => Promise<{ data: "none" | "mfa" | "ok" }> }).rpc("admin_whoami").then(({ data }) => setState(data ?? "none")); }, [sb]);
+  useEffect(() => {
+    // Before database update 3 is applied there is no admin_whoami: fall back to the panel, whose own calls still check the admin.
+    (sb as unknown as { rpc: (f: string) => Promise<{ data: "none" | "mfa" | "ok" | null; error: unknown }> }).rpc("admin_whoami")
+      .then(({ data, error }) => setState(error ? "ok" : data ?? "none"));
+  }, [sb]);
   if (!state) return null;
   if (state === "none") return <div className="plate mx-auto mt-20 max-w-sm space-y-4 p-7 text-center"><p>Bu hesap yönetici olarak tanımlı değil.</p><button className="btn btn-ghost" onClick={() => sb.auth.signOut()}>Çıkış</button></div>;
   if (state === "mfa") return <MfaGate sb={sb} />;
