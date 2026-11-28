@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
 import { SITE_URL } from "@/lib/env";
-import { Burst } from "./Burst";
 import { Countdown } from "./Countdown";
 
 /**
@@ -112,7 +111,7 @@ export function Daily({ locale }: { locale: Locale }) {
   const dots = (
     <div className="flex justify-center gap-2" aria-label={pattern}>
       {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className={`size-4 border-2 border-black transition-colors ${pattern[i] === "1" ? "bg-ok" : pattern[i] === "0" ? "bg-doom" : i === pattern.length && phase === "play" ? "bg-gold" : "bg-white/15"}`} />
+        <span key={i} className={`size-3.5 rounded-full transition-colors ${pattern[i] === "1" ? "bg-ok" : pattern[i] === "0" ? "bg-doom" : i === pattern.length && phase === "play" ? "bg-fg" : "bg-white/15"}`} />
       ))}
     </div>
   );
@@ -135,7 +134,7 @@ export function Daily({ locale }: { locale: Locale }) {
     </div>
   );
   const streakBadge = (
-    <p className={`mx-auto inline-flex items-center gap-2 border-[3px] border-black px-4 py-2 text-sm font-extrabold uppercase tracking-[0.15em] shadow-[4px_4px_0_#000] ${streak > 0 ? "bg-gold text-black" : "bg-white text-black"}`}>
+    <p className={`mx-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] ${streak > 0 ? "border-ember/40 bg-ember/10 text-ember" : "border-white/15 bg-white/5 text-soft"}`}>
       {streak > 0 ? <>🔥 {d.streak(streak)}</> : d.noStreak}
     </p>
   );
@@ -165,7 +164,7 @@ export function Daily({ locale }: { locale: Locale }) {
       </div>
       <div className="mt-5">{dots}</div>
       <p className="mt-4 text-soft">{score} {D.board.points}{result.rank ? <> · <span className="font-bold text-gold">{d.rank(result.rank)}</span></> : null}</p>
-      <div className="mt-6">{result.streak > 0 ? <p className="mx-auto inline-flex items-center gap-2 border-[3px] border-black bg-gold px-4 py-2 text-sm font-extrabold uppercase tracking-[0.15em] text-black shadow-[4px_4px_0_#000]">🔥 {d.streak(result.streak)}</p> : null}</div>
+      <div className="mt-6">{result.streak > 0 ? <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ember">🔥 {d.streak(result.streak)}</p> : null}</div>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button type="button" className="btn btn-comic" onClick={share}>{copied ? d.copied : d.share}</button>
       </div>
@@ -191,7 +190,7 @@ export function Daily({ locale }: { locale: Locale }) {
         <div className="relative text-right">
           <p className="eyebrow text-muted">{d.score}</p>
           <p className="display tabular text-4xl">{score}</p>
-          {gain && <div key={`pow-${gain.k}`} className="pointer-events-none absolute -left-24 -top-6 z-20 animate-[pop_.5s_cubic-bezier(.2,.9,.3,1.3)_both,intro-out_.3s_ease_.9s_forwards]"><Burst text={`+${gain.v}`} className="size-24 -rotate-12" /></div>}
+          {gain && <span key={gain.k} className="float-up absolute -top-3 right-0 text-sm font-bold text-ok">+{gain.v}</span>}
         </div>
       </div>
       <div key={q.n} className={`plate slash rise relative overflow-hidden p-6 sm:p-8 ${picked !== null && right !== null && picked !== right ? "shake" : ""} ${late ? "border-ember/40" : "plate-glow"}`}>
