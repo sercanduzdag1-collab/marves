@@ -12,11 +12,11 @@ export function Countdown({ to, units, done, size = "lg" }: { to: string; units:
   return (
     <div className={`grid grid-cols-4 ${big ? "gap-2 sm:gap-4" : "gap-2"}`} role="timer" aria-live="off">
       {parts.map((v, i) => (
-        <div key={i} className={`plate flex flex-col items-center ${big ? "px-2 py-4 sm:px-6 sm:py-6" : "px-2 py-2"} ${i === 0 ? "!border-doom !bg-doom shadow-[0_20px_60px_-20px_rgba(236,29,36,.8)]" : ""}`}>
-          <span className={`display tabular overflow-hidden ${big ? "text-[clamp(2.6rem,11vw,6.5rem)]" : "text-3xl"} ${i === 0 ? "text-white" : ""}`}>
+        <div key={i} className={`panel flex flex-col items-center bg-white text-black ${big ? "px-2 py-4 sm:px-6 sm:py-6" : "px-2 py-2"} ${i === 0 ? "!bg-gold -rotate-2" : i === 3 ? "rotate-1" : ""}`}>
+          <span className={`display tabular overflow-hidden ${big ? "text-[clamp(2.6rem,11vw,6.5rem)]" : "text-3xl"} ${i === 0 ? "text-doom ink-sm" : ""}`}>
             <span key={v ?? "x"} className="tick">{v === null ? "––" : String(v).padStart(2, "0")}</span>
           </span>
-          <span className={`eyebrow mt-2 ${i === 0 ? "text-white/80" : "text-muted"} ${big ? "" : "text-[0.6rem] tracking-[0.2em]"}`}>{units[i]}</span>
+          <span className={`eyebrow mt-2 text-black/60 font-extrabold ${big ? "" : "text-[0.6rem] tracking-[0.2em]"}`}>{units[i]}</span>
         </div>
       ))}
     </div>

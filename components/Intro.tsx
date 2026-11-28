@@ -35,11 +35,11 @@ export function Intro({ name, tagline }: { name: string; tagline: string }) {
           <span className="display select-none text-[clamp(5rem,26vw,22rem)]" style={{ color: p.color }}>{p.word}</span>
         </div>
       ))}
-      <div className="absolute inset-0 bg-[#09090a] intro-wipe" style={{ animationDuration: ".01s" }} />
+      <div className="red-hero intro-wipe absolute inset-0" /><div className="dots-dark intro-wipe absolute inset-0 opacity-60" />
       <div className="intro-title relative text-center">
-        <p className="display text-[clamp(4.5rem,19vw,15rem)] leading-none text-white [text-shadow:0_0_80px_rgba(236,29,36,.55)]">{name}</p>
-        <div className="intro-wipe mx-auto mt-4 h-1.5 w-[70%] bg-[#ec1d24] shadow-[0_0_30px_#ec1d24]" style={{ animationDelay: "2.05s" }} />
-        <p className="eyebrow mt-4 text-white/75">{tagline}</p>
+        <p className="display ink text-[clamp(4.5rem,19vw,15rem)] leading-none text-gold">{name}</p>
+        <div className="intro-wipe mx-auto mt-4 h-2 w-[70%] border-2 border-black bg-[#ffd23f]" style={{ animationDelay: "2.05s" }} />
+        <p className="eyebrow mt-4 font-extrabold text-black">{tagline}</p>
       </div>
     </div>
   );
@@ -49,10 +49,10 @@ export function Intro({ name, tagline }: { name: string; tagline: string }) {
 export function Ribbon({ words }: { words: string[] }) {
   const row = [...words, ...words, ...words, ...words];
   return (
-    <div className="relative -mx-4 -rotate-1 overflow-hidden border-y-2 border-black bg-doom py-3 shadow-[0_20px_60px_-20px_rgba(236,29,36,.6)]" aria-hidden>
+    <div className="relative -mx-4 -rotate-1 overflow-hidden border-y-4 border-black bg-gold py-3" aria-hidden>
       <div className="marquee flex w-max gap-10 whitespace-nowrap">
         {[...row, ...row].map((w, i) => (
-          <span key={i} className="display flex items-center gap-10 text-2xl text-white sm:text-3xl">{w}<span className="text-black/50">✦</span></span>
+          <span key={i} className="display flex items-center gap-10 text-2xl text-black sm:text-3xl">{w}<span className="text-doom">✸</span></span>
         ))}
       </div>
     </div>
