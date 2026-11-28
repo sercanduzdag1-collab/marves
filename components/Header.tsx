@@ -11,7 +11,7 @@ export function Header({ locale }: { locale: Locale }) {
   const other = locale === "tr" ? "en" : "tr";
   const links = [["predict", d.nav.predict], ["play", d.nav.play], ["leaderboard", d.nav.board]] as const;
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-line border-t-2 border-t-doom bg-bg/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href={`/${locale}`} className="flex items-center gap-2.5 text-doom" aria-label={d.brand}>
           <Mark className="size-7" />

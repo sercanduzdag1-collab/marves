@@ -63,8 +63,8 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
     <div className="pb-10">
       <header className="rise pt-12 pb-8">
         <p className="eyebrow text-doom">{d.eyebrow}</p>
-        <h1 className="display mt-4 text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
-        <p className="mt-4 max-w-xl text-soft">{d.lead}</p>
+        <h1 className="display shine mt-4 text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
+        <p className="redbar mt-5 max-w-xl pl-5 text-soft">{d.lead}</p>
         <p className="mt-2 text-xs text-muted">{d.points}</p>
       </header>
 
@@ -102,7 +102,7 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
         {questions.map((q, i) => {
           const my = mine.picks[q.id], right = answers[q.id] ?? null, showBars = !!my || locked;
           return (
-            <li key={q.id} className="plate rise p-5 sm:p-7" style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}>
+            <li key={q.id} className="plate slash rise relative overflow-hidden p-5 sm:p-7" style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}>
               <div className="flex items-start gap-4">
                 <span className="display tabular text-3xl text-doom/70">{String(i + 1).padStart(2, "0")}</span>
                 <h2 className="pt-1 text-lg font-bold leading-snug sm:text-xl">{locale === "tr" ? q.q_tr : q.q_en}</h2>
@@ -114,9 +114,9 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
                   return (
                     <button key={o.id} type="button" disabled={locked || saving === q.id} onClick={() => pick(q.id, o.id)} aria-pressed={on}
                       className={`group flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition-all duration-200 disabled:cursor-default ${
-                        isRight ? "border-doom bg-doom/15 text-doom" : wrongMine ? "border-ember/60 bg-ember/10 text-ember" : on ? "border-doom bg-doom/10 text-fg shadow-[0_0_30px_-10px_var(--doom)]" : "border-line-strong hover:-translate-y-0.5 hover:border-doom/60 disabled:hover:translate-y-0"}`}>
+                        isRight ? "border-ok bg-ok/15 text-ok" : wrongMine ? "border-doom/60 bg-doom/10 text-doom" : on ? "border-doom bg-doom/10 text-fg shadow-[0_0_30px_-10px_var(--doom)]" : "border-line-strong hover:-translate-y-0.5 hover:border-doom/60 disabled:hover:translate-y-0"}`}>
                       <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${on || isRight ? "border-doom" : "border-line-strong group-hover:border-doom/60"}`}>
-                        {(on || isRight) && <span className={`size-2.5 rounded-full ${wrongMine ? "bg-ember" : "bg-doom"}`} />}
+                        {(on || isRight) && <span className={`size-2.5 rounded-full ${wrongMine ? "bg-doom" : isRight ? "bg-ok" : "bg-doom"}`} />}
                       </span>
                       <span className="min-w-0">{o[locale]}</span>
                     </button>

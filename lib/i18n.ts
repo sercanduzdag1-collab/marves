@@ -15,6 +15,7 @@ const tr = {
   },
   units: ["gün", "saat", "dakika", "saniye"],
   released: "Film vizyonda.",
+  ribbon: ["Tahmin et", "Bilgini sına", "Doomsday", "Kim ölecek?", "Kim dönecek?", "18 Aralık"],
   how: {
     title: "Nasıl oynanır?",
     steps: [
@@ -118,6 +119,7 @@ const en: typeof tr = {
   },
   units: ["days", "hours", "minutes", "seconds"],
   released: "The film is out.",
+  ribbon: ["Predict", "Test yourself", "Doomsday", "Who dies?", "Who returns?", "18 December"],
   how: {
     title: "How it works",
     steps: [

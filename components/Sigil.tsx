@@ -8,7 +8,7 @@ export function Sigil({ size = 420, className = "" }: { size?: number; className
   return (
     <svg viewBox="0 0 400 400" width={size} height={size} className={className} aria-hidden fill="none" stroke="var(--doom)">
       <defs>
-        <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#3cf08e" stopOpacity=".55" /><stop offset=".45" stopColor="#3cf08e" stopOpacity=".12" /><stop offset="1" stopColor="#3cf08e" stopOpacity="0" /></radialGradient>
+        <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#ec1d24" stopOpacity=".55" /><stop offset=".45" stopColor="#ec1d24" stopOpacity=".12" /><stop offset="1" stopColor="#ec1d24" stopOpacity="0" /></radialGradient>
       </defs>
       <circle cx="200" cy="200" r="190" fill="url(#core)" stroke="none" className="pulse-glow" />
       <g className="spin-slow" opacity=".7">
@@ -25,7 +25,7 @@ export function Sigil({ size = 420, className = "" }: { size?: number; className
       </g>
       <polygon points={star} strokeWidth="1" opacity=".75" className="spin-mid" />
       <circle cx="200" cy="200" r="46" strokeWidth="1.2" />
-      <circle cx="200" cy="200" r="16" fill="#3cf08e" stroke="none" className="pulse-glow" />
+      <circle cx="200" cy="200" r="16" fill="#ec1d24" stroke="none" className="pulse-glow" />
     </svg>
   );
 }

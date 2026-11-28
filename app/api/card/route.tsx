@@ -19,14 +19,14 @@ export async function GET(req: Request) {
   const rows = await rpc<{ nickname: string; score: number; answered: number }[]>("trivia_result", { run }).catch(() => []);
   const r = rows[0]; if (!r) return new Response("not found", { status: 404 });
   const [display, sans] = await fonts;
-  const G = "#3cf08e";
+  const G = "#ec1d24";
   const ring = (s: number, o: number, dash = false) => (
-    <div style={{ display: "flex", position: "absolute", left: 540 - s / 2, top: 760 - s / 2, width: s, height: s, borderRadius: s, border: `${dash ? 3 : 2}px ${dash ? "dashed" : "solid"} rgba(60,240,142,${o})` }} />
+    <div style={{ display: "flex", position: "absolute", left: 540 - s / 2, top: 760 - s / 2, width: s, height: s, borderRadius: s, border: `${dash ? 3 : 2}px ${dash ? "dashed" : "solid"} rgba(236,29,36,${o})` }} />
   );
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: 1080, height: 1920, flexDirection: "column", alignItems: "center", background: "#050807", color: "#e8f0ea", fontFamily: "Manrope", position: "relative" }}>
-        <div style={{ display: "flex", position: "absolute", inset: 0, background: "radial-gradient(900px 900px at 540px 760px, rgba(60,240,142,0.28), rgba(5,8,7,0) 70%)" }} />
+      <div style={{ display: "flex", width: 1080, height: 1920, flexDirection: "column", alignItems: "center", background: "#09090a", color: "#e8f0ea", fontFamily: "Manrope", position: "relative" }}>
+        <div style={{ display: "flex", position: "absolute", inset: 0, background: "radial-gradient(900px 900px at 540px 760px, rgba(236,29,36,0.28), rgba(5,8,7,0) 70%)" }} />
         {ring(980, 0.18, true)}{ring(820, 0.35)}{ring(640, 0.22, true)}{ring(470, 0.5)}
         <div style={{ display: "flex", marginTop: 120, alignItems: "center", gap: 22 }}>
           <div style={{ display: "flex", width: 46, height: 46, borderRadius: 46, border: `4px solid ${G}`, alignItems: "center", justifyContent: "center" }}><div style={{ display: "flex", width: 14, height: 14, borderRadius: 14, background: G }} /></div>
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
         </div>
         <div style={{ display: "flex", marginTop: 18, fontSize: 28, letterSpacing: 10, color: G }}>{tr ? "SONSUZ MOD" : "ENDLESS MODE"}</div>
         <div style={{ display: "flex", position: "absolute", top: 560, width: 1080, flexDirection: "column", alignItems: "center" }}>
-          <div style={{ display: "flex", fontFamily: "Display", fontSize: 330, lineHeight: 1, color: G, textShadow: "0 0 60px rgba(60,240,142,0.6)" }}>{r.score}</div>
+          <div style={{ display: "flex", fontFamily: "Display", fontSize: 330, lineHeight: 1, color: G, textShadow: "0 0 60px rgba(236,29,36,0.6)" }}>{r.score}</div>
           <div style={{ display: "flex", fontSize: 40, marginTop: 10, color: "#a8b7ad" }}>{tr ? `${r.answered} soru bildim` : `${r.answered} right answers`}</div>
         </div>
         <div style={{ display: "flex", position: "absolute", top: 1260, flexDirection: "column", alignItems: "center", width: 1080 }}>

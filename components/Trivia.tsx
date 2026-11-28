@@ -120,7 +120,7 @@ export function Trivia({ locale }: { locale: Locale }) {
     <div className="mx-auto max-w-2xl pt-12 pb-10 text-center">
       <div className="mx-auto -mb-10 w-56 opacity-90"><Sigil size={224} /></div>
       <p className="eyebrow text-doom">{d.eyebrow}</p>
-      <h1 className="display mt-4 text-[clamp(3rem,10vw,6.5rem)]">{d.title}</h1>
+      <h1 className="display shine mt-4 text-[clamp(3rem,10vw,6.5rem)]">{d.title}</h1>
       <ul className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
         {d.rules.map(([a, b]) => <li key={a} className="plate px-2 py-4"><span className="display block text-2xl text-doom sm:text-3xl">{a}</span><span className="mt-1 block text-xs text-soft">{b}</span></li>)}
       </ul>
@@ -140,7 +140,7 @@ export function Trivia({ locale }: { locale: Locale }) {
       <p className="mt-2 text-soft">{d.answered(q ? q.n + (end.all ? 1 : 0) : 0)}{end.rank ? <> · <span className="font-bold text-gold">{d.rank(end.rank)}</span></> : null}</p>
       {best !== null && score > best && <p className="mt-2 text-xs font-bold uppercase tracking-[0.25em] text-gold">★ {d.best}</p>}
       {!end.all && (end.rightText || end.timeUp) && (
-        <p className="plate mx-auto mt-8 max-w-md px-5 py-4 text-sm text-soft">{end.timeUp ? d.timeUp : d.wrong} {end.rightText && <>{d.rightWas} <span className="font-bold text-doom">{end.rightText}</span></>}</p>
+        <p className="plate mx-auto mt-8 max-w-md px-5 py-4 text-sm text-soft">{end.timeUp ? d.timeUp : d.wrong} {end.rightText && <>{d.rightWas} <span className="font-bold text-ok">{end.rightText}</span></>}</p>
       )}
       {error && <p role="alert" className="mt-4 text-sm text-ember">{error}</p>}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -161,15 +161,15 @@ export function Trivia({ locale }: { locale: Locale }) {
           <p className="eyebrow text-muted">{d.question}</p>
           <p className="display tabular text-4xl">{String(q.n + 1).padStart(2, "0")}</p>
         </div>
-        <span className={`rounded-full border px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.2em] ${q.diff === 3 ? "border-ember/50 text-ember" : q.diff === 2 ? "border-gold/50 text-gold" : "border-doom/50 text-doom"}`}>{d.diff[q.diff - 1]}</span>
+        <span className={`rounded-full border px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.2em] ${q.diff === 3 ? "border-ember/50 text-ember" : q.diff === 2 ? "border-gold/50 text-gold" : "border-ok/50 text-ok"}`}>{d.diff[q.diff - 1]}</span>
         <div className="relative text-right">
           <p className="eyebrow text-muted">{d.score}</p>
           <p className="display tabular text-4xl">{score}</p>
-          {gain && <span key={gain.k} className="float-up absolute -top-3 right-0 text-sm font-bold text-doom">+{gain.v}</span>}
+          {gain && <span key={gain.k} className="float-up absolute -top-3 right-0 text-sm font-bold text-ok">+{gain.v}</span>}
         </div>
       </div>
 
-      <div key={q.n} className={`plate rise relative overflow-hidden p-6 sm:p-8 ${picked !== null && right !== null && picked !== right ? "shake" : ""} ${late ? "border-ember/40" : "plate-glow"}`}>
+      <div key={q.n} className={`plate slash rise relative overflow-hidden p-6 sm:p-8 ${picked !== null && right !== null && picked !== right ? "shake" : ""} ${late ? "border-ember/40" : "plate-glow"}`}>
         <div className="absolute inset-x-0 top-0 h-1 bg-white/5">
           <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-ember" : "bg-doom"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
         </div>
@@ -180,7 +180,7 @@ export function Trivia({ locale }: { locale: Locale }) {
         <div className="mt-6 grid gap-2.5">
           {opts.map((o, i) => {
             const gone = removed.includes(i), isRight = right === i, isPicked = picked === i;
-            const state = isRight ? "border-doom bg-doom/20 text-doom" : isPicked && right !== null ? "border-ember bg-ember/15 text-ember" : isPicked ? "border-doom/70 bg-doom/10" : "border-line-strong hover:-translate-y-0.5 hover:border-doom/60";
+            const state = isRight ? "border-ok bg-ok/15 text-ok" : isPicked && right !== null ? "border-doom bg-doom/20 text-doom" : isPicked ? "border-doom/70 bg-doom/10" : "border-line-strong hover:-translate-y-0.5 hover:border-doom/60";
             return (
               <button key={`${q.n}-${i}`} type="button" disabled={gone || busy} onClick={() => answer(i)}
                 className={`rise group flex items-center gap-4 rounded-2xl border px-4 py-3.5 text-left font-semibold transition-all duration-200 ${state} ${gone ? "pointer-events-none opacity-15" : ""}`} style={{ animationDelay: `${i * 45}ms` }}>
