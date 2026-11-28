@@ -64,7 +64,7 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
     <div className="pb-10">
       <header className="rise pt-12 pb-8">
         <p className="eyebrow text-doom">{d.eyebrow}</p>
-        <h1 className="display shine mt-4 text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
+        <h1 className="display ink mt-4 text-white text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
         <p className="redbar mt-5 max-w-xl pl-5 text-soft">{d.lead}</p>
         <p className="mt-2 text-xs text-muted">{d.points}</p>
       </header>
@@ -124,11 +124,8 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
                   const on = my === o.id, isRight = right === o.id, wrongMine = right && on && !isRight;
                   return (
                     <button key={o.id} type="button" disabled={locked || saving === q.id} onClick={() => pick(q.id, o.id)} aria-pressed={on}
-                      className={`group flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition-all duration-200 disabled:cursor-default ${
-                        isRight ? "border-ok bg-ok/15 text-ok" : wrongMine ? "border-doom/60 bg-doom/10 text-doom" : on ? "border-doom bg-doom/10 text-fg shadow-[0_0_30px_-10px_var(--doom)]" : "border-line-strong hover:-translate-y-0.5 hover:border-doom/60 disabled:hover:translate-y-0"}`}>
-                      <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${on || isRight ? "border-doom" : "border-line-strong group-hover:border-doom/60"}`}>
-                        {(on || isRight) && <span className={`size-2.5 rounded-full ${wrongMine ? "bg-doom" : isRight ? "bg-ok" : "bg-doom"}`} />}
-                      </span>
+                      className={`opt text-sm ${isRight ? "opt-right" : wrongMine ? "opt-wrong" : on ? "opt-picked" : ""}`}>
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full border-[3px] border-black bg-white">{(on || isRight) && <span className="size-2 rounded-full bg-black" />}</span>
                       <span className="min-w-0">{o[locale]}</span>
                     </button>
                   );

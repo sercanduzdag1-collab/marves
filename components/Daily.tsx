@@ -144,11 +144,11 @@ export function Daily({ locale }: { locale: Locale }) {
   if (phase === "intro" || phase === "loading") return (
     <div className="mx-auto max-w-2xl pt-12 pb-10 text-center">
       <p className="eyebrow text-doom">{d.eyebrow}{me ? ` · ${d.number(me.number)}` : ""}</p>
-      <h1 className="display shine mt-4 text-[clamp(3rem,11vw,6.5rem)]">{d.title}</h1>
+      <h1 className="display ink mt-4 text-white text-[clamp(3rem,11vw,6.5rem)]">{d.title}</h1>
       <p className="mx-auto mt-4 max-w-md text-soft">{d.lead}</p>
       <div className="mt-6">{ready && player && streakBadge}</div>
       <ul className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
-        {d.rules.map(([a, b]) => <li key={a} className="plate px-2 py-4"><span className="display block text-2xl text-doom sm:text-3xl">{a}</span><span className="mt-1 block text-xs text-soft">{b}</span></li>)}
+        {d.rules.map(([a, b], k) => <li key={a} className={`panel px-2 py-4 ${["bg-gold text-black", "bg-doom text-white", "bg-white text-black"][k]}`}><span className="display block text-2xl sm:text-3xl">{a}</span><span className="mt-1 block text-xs font-semibold opacity-75">{b}</span></li>)}
       </ul>
       <div className="mt-8 flex flex-col items-center gap-3">
         <button type="button" className="btn btn-comic min-w-52" disabled={!ready || phase === "loading"} onClick={start}>{phase === "loading" ? "…" : player ? d.start : D.nick.title}</button>
@@ -205,16 +205,16 @@ export function Daily({ locale }: { locale: Locale }) {
         )}
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-xl font-bold leading-snug sm:text-2xl">{locale === "tr" ? q.tr : q.en}</h2>
-          <span className={`display tabular grid size-12 shrink-0 place-items-center rounded-full border text-2xl ${late ? "border-ember text-ember" : "border-line-strong"}`}>{left}</span>
+          <span className={`clock tabular ${late ? "clock-late" : ""}`}>{left}</span>
         </div>
         <div className="mt-6 grid gap-2.5">
           {opts.map((o, i) => {
             const isRight = right === i, isPicked = picked === i;
-            const state = isRight ? "border-ok bg-ok/15 text-ok" : isPicked && right !== null ? "border-doom bg-doom/20 text-doom" : isPicked ? "border-doom/70 bg-doom/10" : "border-line-strong hover:-translate-y-0.5 hover:border-gold";
+            const state = isRight ? "opt-right" : isPicked && right !== null ? "opt-wrong" : isPicked ? "opt-picked" : "";
             return (
               <button key={`${q.n}-${i}`} type="button" disabled={busy} onClick={() => answer(i)}
-                className={`rise group flex items-center gap-4 rounded-2xl border px-4 py-3.5 text-left font-semibold transition-all duration-200 ${state}`} style={{ animationDelay: `${i * 45}ms` }}>
-                <span className="display grid size-8 shrink-0 place-items-center rounded-lg border border-current/40 text-lg opacity-80">{"ABCD"[i]}</span>
+                className={`opt rise ${state}`} style={{ animationDelay: `${i * 45}ms` }}>
+                <span className="opt-key">{"ABCD"[i]}</span>
                 <span className="min-w-0">{o}</span>
               </button>
             );

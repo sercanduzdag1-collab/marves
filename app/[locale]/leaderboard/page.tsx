@@ -15,7 +15,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
   const [trivia, preds] = await Promise.all([rpc<Board>("trivia_top", { n: 50 }).catch(() => []), rpc<Board>("pred_board", { n: 50 }).catch(() => [])]);
   return (
     <div className="pt-12 pb-10">
-      <h1 className="display shine rise text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
+      <h1 className="display ink rise text-white text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <Table title={d.predict} rows={preds} empty={d.pending} unit={d.points} extra={(r) => `${r.correct} ${d.answers}`} locale={locale} />
         <Table title={d.trivia} rows={trivia} empty={d.empty} unit={d.points} extra={(r) => `${r.answered} ${d.answers}`} locale={locale} />
