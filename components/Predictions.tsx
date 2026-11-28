@@ -89,6 +89,12 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
             <button type="button" className="btn btn-doom" onClick={() => ask(true)}>{DICT[locale].nick.title}</button>
           </div>
         )}
+        {player && done > 0 && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+            <p className="text-sm font-semibold">{DICT[locale].card.title}</p>
+            <ShareCard locale={locale} />
+          </div>
+        )}
         {player && !state.revealed && (
           <div className="mt-5 border-t border-line pt-5">
             <div className="flex justify-between text-xs text-muted"><span>{d.progress(done, questions.length)}</span><span>{player.nick}</span></div>
@@ -135,4 +141,24 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
       </ol>
     </div>
   );
+}
+
+/** Makes the player's prediction card on the server and hands it to the phone's share sheet (or downloads it). */
+function ShareCard({ locale }: { locale: Locale }) {
+  const { player } = usePlayer();
+  const d = DICT[locale].card;
+  const [busy, setBusy] = useState(false);
+  async function share() {
+    if (!player || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/predict/card", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...player, l: locale }) });
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const file = new File([blob], "kehanet-tahminlerim.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: d.title }); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch { /* closed or failed */ } finally { setBusy(false); }
+  }
+  return <button type="button" className="btn btn-comic !px-5 !py-3" onClick={share} disabled={busy}>{busy ? d.making : d.share}</button>;
 }

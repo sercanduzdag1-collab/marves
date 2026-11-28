@@ -9,9 +9,10 @@ Resmi olmayan, hayran yapımı bir Avengers: Doomsday tahmin ve bilgi oyunu. Tü
 
 ## Kurulum
 
-1. **Supabase:** yeni bir proje aç. **SQL Editor**'de sırayla şu iki dosyayı çalıştır:
+1. **Supabase:** yeni bir proje aç. **SQL Editor**'de sırayla şu dosyaları çalıştır:
    - `supabase/migrations/0001_schema.sql`
    - `supabase/migrations/0002_seed.sql`
+   - `supabase/migrations/0003_features.sql` (günlük meydan okuma, görseller, istatistik, takma ad filtresi, iki adımlı doğrulama)
 2. **Yönetici hesabı:**
    - **Authentication → Users → Add user** ile kendine bir e-posta ve güçlü bir şifre oluştur.
    - SQL Editor'de şunu çalıştır:
@@ -31,3 +32,17 @@ Resmi olmayan, hayran yapımı bir Avengers: Doomsday tahmin ve bilgi oyunu. Tü
   1. `content/trivia.mjs` dosyasını düzenle.
   2. `npm run seed` komutunu çalıştır.
   3. Yeni soruları eklemek için oluşan SQL'i çalıştırmadan önce SQL Editor'de `truncate private.trivia cascade;` çalıştır.
+
+## Panel ve iki adımlı doğrulama
+
+Panel, şifreden sonra bir doğrulama uygulaması kodu da ister (Google Authenticator, Microsoft Authenticator gibi). İlk girişte bir karekod gösterilir; okutup 6 haneli kodu girmen yeterli.
+
+Telefonunu kaybedersen SQL Editor'de şunu çalıştır, sonra panele girip yeniden kur:
+
+```sql
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'SENIN-EPOSTAN');
+```
+
+## Görseller
+
+Panelde **Görseller** sekmesinden yüklenir: ana sayfa karesi, günlük, tahmin ve sonsuz mod kartları. Yüklenen görsel tarayıcıda küçültülüp WebP'ye çevrilir ve Supabase'in herkese açık `site` deposunda saklanır. Yalnızca kullanma hakkın olan görselleri yükle.

@@ -11,7 +11,7 @@ export const ok = (data: unknown, headers: HeadersInit = NO_STORE) => NextRespon
 export const bad = (error = "invalid", status = 400) => NextResponse.json({ error }, { status, headers: NO_STORE });
 
 /** Known game refusals become their own short codes; anything else is logged and reported generically. */
-const CODES: Record<string, number> = { nickname: 400, key: 400, invalid: 409, taken: 409, locked: 409, busy: 503, empty: 503 };
+const CODES: Record<string, number> = { nickname: 400, key: 400, banned: 400, invalid: 409, taken: 409, locked: 409, busy: 503, empty: 503 };
 export function fail(e: unknown) {
   const m = e instanceof GameError ? e.message : "";
   if (m in CODES) return bad(m, CODES[m]);

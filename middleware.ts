@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const LOCALES = ["tr", "en"] as const;
 const hits = new Map<string, { n: number; t: number }>();
-const LIMITS: [RegExp, number][] = [[/^\/api\/card/, 20], [/^\/api\/(claim|predict\/pick|predict\/mine)/, 60], [/^\/api\/trivia\/start/, 30], [/^\/api\//, 300]];
+const LIMITS: [RegExp, number][] = [[/^\/api\/card/, 20], [/^\/api\/predict\/card/, 10], [/^\/api\/daily\/start/, 30], [/^\/api\/(claim|predict\/pick|predict\/mine)/, 60], [/^\/api\/trivia\/start/, 30], [/^\/api\//, 300]];
 
 function limited(req: NextRequest) {
   const path = req.nextUrl.pathname;

@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type Session } from "@supabase/supabase-js";
 
-type SB = ReturnType<typeof makeClient>;
+export type SB = ReturnType<typeof makeClient>;
 const makeClient = () => createClient(SUPABASE_URL, SUPABASE_KEY);
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
+import { Banned, ImagesTab, MfaGate, StatsTab, TriviaTab } from "./Extra";
 
 /**
  * The panel. Signs in with a Supabase account and calls the admin functions, which check in the database that
@@ -28,7 +29,17 @@ export function AdminApp() {
     return () => data.subscription.unsubscribe();
   }, [sb]);
   if (!ready) return null;
-  return session ? <Panel sb={sb} /> : <Login sb={sb} />;
+  return session ? <Gate sb={sb} key={session.access_token} /> : <Login sb={sb} />;
+}
+
+/** After sign-in: is this an admin, and has the second step been done? */
+function Gate({ sb }: { sb: SB }) {
+  const [state, setState] = useState<"none" | "mfa" | "ok" | null>(null);
+  useEffect(() => { (sb as unknown as { rpc: (f: string) => Promise<{ data: "none" | "mfa" | "ok" }> }).rpc("admin_whoami").then(({ data }) => setState(data ?? "none")); }, [sb]);
+  if (!state) return null;
+  if (state === "none") return <div className="plate mx-auto mt-20 max-w-sm space-y-4 p-7 text-center"><p>Bu hesap yönetici olarak tanımlı değil.</p><button className="btn btn-ghost" onClick={() => sb.auth.signOut()}>Çıkış</button></div>;
+  if (state === "mfa") return <MfaGate sb={sb} />;
+  return <Panel sb={sb} />;
 }
 
 function Login({ sb }: { sb: SB }) {
@@ -56,13 +67,13 @@ function Login({ sb }: { sb: SB }) {
 function Panel({ sb }: { sb: SB }) {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"questions" | "state" | "players">("questions");
+  const [tab, setTab] = useState<"questions" | "state" | "trivia" | "images" | "stats" | "players">("stats");
   const call = useCallback(async <T,>(fn: string, args?: Record<string, unknown>) => {
     const { data, error } = await (sb as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: T; error: { message: string } | null }> }).rpc(fn, args);
     if (error) throw new Error(error.message);
     return data;
   }, [sb]);
-  const load = useCallback(() => call<Overview>("admin_overview").then(setData).catch((e) => setError(e.message === "forbidden" ? "Bu hesap yönetici olarak tanımlı değil." : "Yüklenemedi: " + e.message)), [call]);
+  const load = useCallback(() => call<Overview>("admin_overview").then(setData).catch((e) => setError(e.message === "forbidden" ? "Bu hesap yönetici olarak tanımlı değil." : e.message === "mfa" ? "İki adımlı doğrulama gerekli; çıkış yapıp yeniden girin." : "Yüklenemedi: " + e.message)), [call]);
   useEffect(() => { load(); }, [load]);
   // Signs out after 30 minutes without activity, so a forgotten tab does not stay signed in.
   useEffect(() => {
@@ -86,21 +97,24 @@ function Panel({ sb }: { sb: SB }) {
       {error && <p className="mb-6 text-ember">{error}</p>}
       {data && (
         <>
-          <div className="mb-6 flex gap-2">
-            {([["questions", "Tahmin soruları"], ["state", "Kilit ve sonuçlar"], ["players", "Oyuncular"]] as const).map(([k, l]) => (
+          <div className="mb-6 flex flex-wrap gap-2">
+            {([["stats", "İstatistik"], ["questions", "Tahmin soruları"], ["state", "Kilit ve sonuçlar"], ["trivia", "Bilgi soruları"], ["images", "Görseller"], ["players", "Oyuncular"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-widest ${tab === k ? "bg-doom text-bg" : "border border-line-strong text-soft"}`}>{l}</button>
             ))}
           </div>
           {tab === "questions" && <Questions data={data} call={call} reload={load} />}
           {tab === "state" && <StateForm data={data} call={call} reload={load} />}
-          {tab === "players" && <Players call={call} />}
+          {tab === "players" && <><Players call={call} /><Banned call={call} /></>}
+          {tab === "trivia" && <TriviaTab call={call} />}
+          {tab === "images" && <ImagesTab sb={sb} call={call} />}
+          {tab === "stats" && <StatsTab call={call} />}
         </>
       )}
     </div>
   );
 }
 
-type Call = <T>(fn: string, args?: Record<string, unknown>) => Promise<T>;
+export type Call = <T>(fn: string, args?: Record<string, unknown>) => Promise<T>;
 
 function StateForm({ data, call, reload }: { data: Overview; call: Call; reload: () => void }) {
   const [lock, setLock] = useState(toLocal(data.state.lock_at)), [msg, setMsg] = useState("");

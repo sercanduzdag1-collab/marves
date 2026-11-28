@@ -8,7 +8,7 @@ import { Countdown } from "@/components/Countdown";
 import { Bars } from "@/components/Bars";
 import { Intro, Ribbon } from "@/components/Intro";
 import { Burst } from "@/components/Burst";
-import { slot } from "@/lib/images";
+import { siteImages } from "@/lib/images";
 
 export const revalidate = 30;
 
@@ -16,8 +16,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const d = DICT[locale];
-  const img = { hero: slot("hero"), predict: slot("predict"), play: slot("play") };
-  const data = await predictionData().catch(() => null);
+  const [img, data] = await Promise.all([siteImages(), predictionData().catch(() => null)]);
   // The question with the most votes (or the first one) is shown live.
   const hot = data?.questions.slice().sort((a, b) => sum(data.stats.counts[b.id]) - sum(data.stats.counts[a.id]))[0];
 
@@ -66,6 +65,23 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       <div className="relative left-1/2 my-16 w-screen -translate-x-1/2 overflow-hidden py-4"><Ribbon words={d.ribbon} /></div>
+
+      {/* The daily challenge: the reason to come back every day. */}
+      <Link href={`/${locale}/daily`} className="panel group relative mb-6 block overflow-hidden bg-gold p-7 text-black transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1 sm:p-9">
+        {img.daily && <img src={img.daily} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25 mix-blend-multiply" />}
+        <span className="dots-dark pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <p className="eyebrow">{d.daily.card}</p>
+            <p className="display mt-2 text-5xl sm:text-6xl">{d.daily.title}</p>
+            <p className="mt-3 max-w-md font-semibold text-black/75">{d.daily.cardText}</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="hidden gap-1.5 sm:flex" aria-hidden>{["bg-ok", "bg-ok", "bg-doom", "bg-ok", "bg-white"].map((c, i) => <span key={i} className={`size-7 border-[3px] border-black ${c}`} />)}</div>
+            <span className="btn btn-doom">{d.daily.start} →</span>
+          </div>
+        </div>
+      </Link>
 
       <section className="grid gap-5 md:grid-cols-2">
         {([["predict", d.modes.predict, "01"], ["play", d.modes.play, "02"]] as const).map(([slug, [title, text], n]) => (

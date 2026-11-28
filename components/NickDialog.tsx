@@ -31,7 +31,7 @@ export function NickDialog({ locale }: { locale: Locale }) {
       if (restore) ask(false); else setFresh(p.key);
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
-      setError(m === "taken" ? d.taken : m === "nickname" ? d.invalid : d.error);
+      setError(m === "taken" ? d.taken : m === "banned" ? d.banned : m === "nickname" ? d.invalid : d.error);
     } finally { setBusy(false); }
   }
 

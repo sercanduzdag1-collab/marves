@@ -5,7 +5,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob: ${supabase}`.trim(),
   "font-src 'self'",
   `connect-src 'self' ${supabase}`.trim(),
   "frame-src https://www.youtube-nocookie.com",
@@ -21,7 +21,7 @@ const config: NextConfig = {
   compress: true,
   reactStrictMode: true,
   // The share card reads its fonts from disk.
-  outputFileTracingIncludes: { "/api/card": ["./assets/*.ttf"] },
+  outputFileTracingIncludes: { "/api/card": ["./assets/*.ttf"], "/api/predict/card": ["./assets/*.ttf"] },
   async headers() {
     return [{
       source: "/(.*)",
