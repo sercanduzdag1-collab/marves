@@ -5,14 +5,14 @@ import { createClient, type Session } from "@supabase/supabase-js";
 export type SB = ReturnType<typeof makeClient>;
 const makeClient = () => createClient(SUPABASE_URL, SUPABASE_KEY);
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
-import { Banned, ImagesTab, MfaGate, StatsTab, TriviaTab } from "./Extra";
+import { Banned, dropOld, ImageField, ImagesTab, MfaGate, StatsTab, TriviaTab } from "./Extra";
 
 /**
  * The panel. Signs in with a Supabase account and calls the admin functions, which check in the database that
  * the account is listed as an admin; this page holds no power of its own.
  */
 type Opt = { id: string; tr: string; en: string };
-type Q = { id: string | null; position: number; q_tr: string; q_en: string; options: Opt[]; active: boolean; answer: string | null; counts: Record<string, number> };
+type Q = { id: string | null; position: number; q_tr: string; q_en: string; options: Opt[]; active: boolean; answer: string | null; counts: Record<string, number>; image?: string | null };
 type Overview = { state: { lock_at: string; revealed: boolean }; questions: Q[]; players: number; trivia: number };
 type PlayerRow = { nickname: string; created_at: string; trivia: number | null; picks: number };
 
@@ -106,10 +106,10 @@ function Panel({ sb }: { sb: SB }) {
               <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-widest ${tab === k ? "bg-doom text-bg" : "border border-line-strong text-soft"}`}>{l}</button>
             ))}
           </div>
-          {tab === "questions" && <Questions data={data} call={call} reload={load} />}
+          {tab === "questions" && <Questions data={data} call={call} reload={load} sb={sb} />}
           {tab === "state" && <StateForm data={data} call={call} reload={load} />}
           {tab === "players" && <><Players call={call} /><Banned call={call} /></>}
-          {tab === "trivia" && <TriviaTab call={call} />}
+          {tab === "trivia" && <TriviaTab call={call} sb={sb} />}
           {tab === "images" && <ImagesTab sb={sb} call={call} />}
           {tab === "stats" && <StatsTab call={call} />}
         </>
@@ -147,18 +147,18 @@ function StateForm({ data, call, reload }: { data: Overview; call: Call; reload:
   );
 }
 
-function Questions({ data, call, reload }: { data: Overview; call: Call; reload: () => void }) {
+function Questions({ data, call, reload, sb }: { data: Overview; call: Call; reload: () => void; sb: SB }) {
   const [adding, setAdding] = useState(false);
   const blank: Q = { id: null, position: (data.questions.at(-1)?.position ?? 0) + 1, q_tr: "", q_en: "", options: [{ id: "a", tr: "", en: "" }, { id: "b", tr: "", en: "" }], active: true, answer: null, counts: {} };
   return (
     <div className="space-y-5">
-      {data.questions.map((q) => <QuestionEditor key={q.id} q={q} call={call} reload={reload} />)}
-      {adding ? <QuestionEditor q={blank} call={call} reload={() => { setAdding(false); reload(); }} /> : <button className="btn btn-ghost" onClick={() => setAdding(true)}>+ Yeni soru</button>}
+      {data.questions.map((q) => <QuestionEditor key={q.id} q={q} call={call} reload={reload} sb={sb} />)}
+      {adding ? <QuestionEditor q={blank} call={call} sb={sb} reload={() => { setAdding(false); reload(); }} /> : <button className="btn btn-ghost" onClick={() => setAdding(true)}>+ Yeni soru</button>}
     </div>
   );
 }
 
-function QuestionEditor({ q, call, reload }: { q: Q; call: Call; reload: () => void }) {
+function QuestionEditor({ q, call, reload, sb }: { q: Q; call: Call; reload: () => void; sb: SB }) {
   const [v, setV] = useState(q), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const total = Object.values(q.counts).reduce((a, b) => a + b, 0);
   const set = (patch: Partial<Q>) => setV((x) => ({ ...x, ...patch }));
@@ -167,7 +167,8 @@ function QuestionEditor({ q, call, reload }: { q: Q; call: Call; reload: () => v
     setBusy(true); setMsg("");
     try {
       if (q.id && q.options.some((o) => !v.options.find((x) => x.id === o.id)) && !confirm("Silinen seçenekleri işaretleyen oyuncuların tahminleri de silinecek. Devam edilsin mi?")) return;
-      await call("admin_save_question", { qid: v.id, pos: v.position, tr: v.q_tr, en: v.q_en, opts: v.options, is_active: v.active });
+      await call("admin_save_question", { qid: v.id, pos: v.position, tr: v.q_tr, en: v.q_en, opts: v.options, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}) });
+      await dropOld(sb, q.image ?? null, v.image ?? null);
       setMsg("Kaydedildi"); reload();
     } catch (e) { setMsg((e as Error).message === "options" ? "Seçenekler eksik: her seçeneğin Türkçe ve İngilizce metni olmalı (2–8 seçenek)." : (e as Error).message === "text" ? "Soru metni boş olamaz." : (e as Error).message); }
     finally { setBusy(false); }
@@ -181,6 +182,7 @@ function QuestionEditor({ q, call, reload }: { q: Q; call: Call; reload: () => v
       </div>
       <input className="field !py-2.5" placeholder="Soru (Türkçe)" value={v.q_tr} onChange={(e) => set({ q_tr: e.target.value })} />
       <input className="field !py-2.5" placeholder="Question (English)" value={v.q_en} onChange={(e) => set({ q_en: e.target.value })} />
+      <ImageField sb={sb} prefix="questions" value={v.image ?? null} onChange={(image) => set({ image })} />
       <div className="space-y-2">
         {v.options.map((o, i) => (
           <div key={o.id} className="grid grid-cols-[1.5rem_1fr_1fr_auto] items-center gap-2">

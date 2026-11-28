@@ -180,3 +180,18 @@ body::after {
 .btn-ghost { border: 3px solid var(--fg); color: var(--fg); }
 .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
 .field { border-radius: 6px; border-width: 2px; }
+
+/* ── Opening titles ── */
+@keyframes op-slam { 0% { opacity: 0; transform: scale(1.35) rotate(calc(var(--r) * 4)); } 60% { opacity: 1; transform: scale(.97) rotate(var(--r)); } 100% { opacity: 1; transform: scale(1) rotate(var(--r)); } }
+.op-slam { opacity: 0; animation: op-slam .42s cubic-bezier(.2,.9,.25,1.15) both; }
+@keyframes op-dive-in { from { transform: scale(1); opacity: 1; filter: blur(0); } to { transform: scale(3.2); opacity: 0; filter: blur(6px); } }
+.op-dive { animation: op-dive-in .55s cubic-bezier(.6,0,.4,1) 1.05s forwards; }
+@keyframes op-in { from { opacity: 0; } to { opacity: 1; } }
+.op-title { opacity: 0; animation: op-in .35s ease 1.25s forwards; }
+@keyframes op-letter { 0% { opacity: 0; transform: translateY(-60%) rotate(-8deg) scale(1.3); } 70% { opacity: 1; transform: translateY(4%) rotate(1deg) scale(.98); } 100% { opacity: 1; transform: none; } }
+.op-letter { opacity: 0; animation: op-letter .5s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes op-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.op-line { transform: scaleX(0); transform-origin: left; animation: op-line .5s cubic-bezier(.7,0,.2,1) 1.95s forwards; }
+.op-fade { opacity: 0; animation: op-in .4s ease 2.2s forwards; }
+@keyframes op-lift { to { transform: translateY(-100%); } }
+.op-lift { animation: op-lift .65s cubic-bezier(.7,0,.25,1) forwards; }

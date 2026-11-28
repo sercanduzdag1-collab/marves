@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
+import { mediaUrl } from "@/lib/media";
 import { SITE_URL } from "@/lib/env";
 import { Burst } from "./Burst";
 import { Countdown } from "./Countdown";
@@ -11,7 +12,7 @@ import { Countdown } from "./Countdown";
  * A miss doesn't end the game; the result is a row of squares to share, and days in a row build a streak.
  */
 const TIME = 15;
-type Q = { n: number; total: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[] };
+type Q = { n: number; total: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[]; img?: string | null };
 type Result = { score: number; correct: number; pattern: string; streak: number; number: number; rank: number };
 type Start = { done: true; result: Result } | { done: false; run: string; number: number; score: number; pattern: string; q: Q };
 type Answer = { correct: boolean; gained: number; right: number; done: boolean; score?: number; pattern?: string; next?: Q; result?: Result };
@@ -198,6 +199,10 @@ export function Daily({ locale }: { locale: Locale }) {
         <div className="absolute inset-x-0 top-0 h-1 bg-white/5">
           <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-ember" : "bg-doom"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
         </div>
+        {q.img && (
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
+          <img src={mediaUrl(q.img)} alt="" className="mb-5 aspect-video w-full rounded-xl border border-line-strong object-cover" />
+        )}
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-xl font-bold leading-snug sm:text-2xl">{locale === "tr" ? q.tr : q.en}</h2>
           <span className={`display tabular grid size-12 shrink-0 place-items-center rounded-full border text-2xl ${late ? "border-ember text-ember" : "border-line-strong"}`}>{left}</span>

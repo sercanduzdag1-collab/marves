@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
+import { mediaUrl } from "@/lib/media";
 import { Sigil } from "./Sigil";
 import { Burst } from "./Burst";
 
@@ -12,7 +13,7 @@ const POWS = ["POW!", "BAM!", "ZAP!", "WHAM!", "BOOM!"];
  * times the reply and keeps the score. 15 seconds a question, one miss ends the run, one 50:50 per run.
  */
 const TIME = 15;
-type Q = { n: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[] };
+type Q = { n: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[]; img?: string | null };
 type Answer = { correct: boolean; gained: number; score: number; right: number; next: Q | null; done: boolean; rank: number | null };
 type Top = { nickname: string; score: number; answered: number }[];
 const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch {} };
@@ -177,6 +178,10 @@ export function Trivia({ locale }: { locale: Locale }) {
         <div className="absolute inset-x-0 top-0 h-1 bg-white/5">
           <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-ember" : "bg-doom"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
         </div>
+        {q.img && (
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
+          <img src={mediaUrl(q.img)} alt="" className="mb-5 aspect-video w-full rounded-xl border border-line-strong object-cover" />
+        )}
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-xl font-bold leading-snug sm:text-2xl">{locale === "tr" ? q.tr : q.en}</h2>
           <span className={`display tabular grid size-12 shrink-0 place-items-center rounded-full border text-2xl ${late ? "border-ember text-ember" : "border-line-strong"}`}>{left}</span>

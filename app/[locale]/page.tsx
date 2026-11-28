@@ -7,6 +7,7 @@ import { siteImages } from "@/lib/images";
 import { Countdown } from "@/components/Countdown";
 import { Bars } from "@/components/Bars";
 import { ModeTiles } from "@/components/ModeTiles";
+import { Intro } from "@/components/Intro";
 
 export const revalidate = 30;
 
@@ -20,6 +21,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
+      <Intro name={d.brand} tagline={d.tagline} skip={locale === "tr" ? "Geç" : "Skip"} />
       <section className="red-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden border-b-4 border-black">
         <div className="dots-dark pointer-events-none absolute inset-0 -z-10 opacity-50 [mask-image:linear-gradient(115deg,transparent_30%,#000_80%)]" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1fr_auto] md:py-14">

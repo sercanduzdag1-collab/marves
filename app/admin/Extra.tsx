@@ -94,11 +94,11 @@ export function StatsTab({ call }: { call: Call }) {
 }
 
 /* ── Trivia questions ────────────────────────────────────────────────────────────────────────────────────────── */
-type TQ = { id: number | null; diff: number; q_tr: string; q_en: string; opts_tr: string[]; opts_en: string[]; answer: number; active: boolean; asked: number; right: number };
+type TQ = { id: number | null; diff: number; q_tr: string; q_en: string; opts_tr: string[]; opts_en: string[]; answer: number; active: boolean; asked: number; right: number; image: string | null };
 const DIFF = ["", "Kolay", "Orta", "Zor"];
 const pct = (q: TQ) => (q.asked ? Math.round((q.right / q.asked) * 100) : null);
 
-export function TriviaTab({ call }: { call: Call }) {
+export function TriviaTab({ call, sb }: { call: Call; sb: SB }) {
   const [rows, setRows] = useState<TQ[]>([]), [msg, setMsg] = useState(""), [search, setSearch] = useState(""), [sort, setSort] = useState<"id" | "hard" | "easy">("id"), [editing, setEditing] = useState<number | "new" | null>(null);
   const load = useCallback(() => call<TQ[]>("admin_trivia_list").then(setRows).catch((e) => setMsg(e.message)), [call]);
   useEffect(() => { load(); }, [load]);
@@ -108,7 +108,7 @@ export function TriviaTab({ call }: { call: Call }) {
     if (sort === "id") return list;
     return [...list].sort((a, b) => ((pct(a) ?? 50) - (pct(b) ?? 50)) * (sort === "hard" ? 1 : -1));
   }, [rows, search, sort]);
-  const blank: TQ = { id: null, diff: 2, q_tr: "", q_en: "", opts_tr: ["", "", "", ""], opts_en: ["", "", "", ""], answer: 0, active: true, asked: 0, right: 0 };
+  const blank: TQ = { id: null, diff: 2, q_tr: "", q_en: "", opts_tr: ["", "", "", ""], opts_en: ["", "", "", ""], answer: 0, active: true, asked: 0, right: 0, image: null };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
@@ -120,12 +120,12 @@ export function TriviaTab({ call }: { call: Call }) {
       </div>
       <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} soru. Yüzde, sorunun kaç kez doğru bilindiğini gösterir (yalnızca toplamlar tutulur). Herkesin bildiği soruyu &quot;Kolay&quot;, kimsenin bilemediğini &quot;Zor&quot; yapabilir ya da yayından kaldırabilirsin.</p>
       {msg && <p className="text-sm text-doom">{msg}</p>}
-      {editing === "new" && <TriviaEditor q={blank} call={call} done={() => { setEditing(null); load(); }} />}
+      {editing === "new" && <TriviaEditor q={blank} call={call} sb={sb} done={() => { setEditing(null); load(); }} />}
       <ul className="space-y-2">
-        {shown.map((r) => editing === r.id ? <li key={r.id}><TriviaEditor q={r} call={call} done={() => { setEditing(null); load(); }} /></li> : (
+        {shown.map((r) => editing === r.id ? <li key={r.id}><TriviaEditor q={r} call={call} sb={sb} done={() => { setEditing(null); load(); }} /></li> : (
           <li key={r.id} className={`plate flex items-center gap-3 p-3 text-sm ${r.active ? "" : "opacity-50"}`}>
             <span className={`w-12 shrink-0 text-center text-[0.65rem] font-bold uppercase ${r.diff === 3 ? "text-ember" : r.diff === 2 ? "text-gold" : "text-ok"}`}>{DIFF[r.diff]}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.q_tr}</span><span className="block truncate text-xs text-muted">✓ {r.opts_tr[r.answer]}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.image && "🖼 "}{r.q_tr}</span><span className="block truncate text-xs text-muted">✓ {r.opts_tr[r.answer]}</span></span>
             <span className="w-24 shrink-0 text-right text-xs">
               {pct(r) === null ? <span className="text-muted">sorulmadı</span> : <><b>%{pct(r)}</b> <span className="text-muted">· {r.asked}</span>
                 <span className="mt-1 block h-1 overflow-hidden rounded bg-white/10"><span className="block h-full bg-ok" style={{ width: `${pct(r)}%` }} /></span></>}
@@ -138,14 +138,14 @@ export function TriviaTab({ call }: { call: Call }) {
   );
 }
 
-function TriviaEditor({ q, call, done }: { q: TQ; call: Call; done: () => void }) {
+function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: () => void }) {
   const [v, setV] = useState(q), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const set = (p: Partial<TQ>) => setV((x) => ({ ...x, ...p }));
   const setOpt = (lang: "opts_tr" | "opts_en", i: number, text: string) => set({ [lang]: v[lang].map((o, k) => (k === i ? text : o)) } as Partial<TQ>);
   async function save() {
     setBusy(true); setMsg("");
-    try { await call("admin_trivia_save", { qid: v.id, d: v.diff, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active }); done(); }
-    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve dört seçenek gerekli." : (e as Error).message); }
+    try { await call("admin_trivia_save", { qid: v.id, d: v.diff, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}) }); await dropOld(sb, q.image, v.image); done(); }
+    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve dört seçenek gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message); }
     finally { setBusy(false); }
   }
   return (
@@ -157,6 +157,7 @@ function TriviaEditor({ q, call, done }: { q: TQ; call: Call; done: () => void }
       </div>
       <input className="field !py-2.5" placeholder="Soru (Türkçe)" value={v.q_tr} onChange={(e) => set({ q_tr: e.target.value })} />
       <input className="field !py-2.5" placeholder="Question (English)" value={v.q_en} onChange={(e) => set({ q_en: e.target.value })} />
+      <ImageField sb={sb} prefix="trivia" value={v.image} onChange={(image) => set({ image })} />
       <p className="text-xs text-muted">Doğru cevabın yanındaki daireyi işaretle. Seçenekler oyunda her seferinde karıştırılır.</p>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="grid grid-cols-[1.5rem_1fr_1fr] items-center gap-2">
@@ -184,7 +185,7 @@ const SLOTS = [
 const publicUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/site/${path}`;
 
 /** Shrinks a photo to at most 1600 px and re-encodes it as WebP in the browser, so pages stay fast. */
-async function prepare(file: File): Promise<Blob> {
+export async function prepare(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -279,4 +280,45 @@ export function Banned({ call }: { call: Call }) {
       )}
     </section>
   );
+}
+
+/* ── A photo for a question: uploaded at once, kept in the form until the question is saved ─────────────────────── */
+export function ImageField({ sb, prefix, value, onChange }: { sb: SB; prefix: "trivia" | "questions"; value: string | null; onChange: (path: string | null) => void }) {
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  async function pick(file: File) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setMsg("Yalnızca JPG, PNG ya da WebP."); return; }
+    if (file.size > 20 * 1024 * 1024) { setMsg("Dosya çok büyük (en fazla 20 MB)."); return; }
+    setBusy(true); setMsg("");
+    try {
+      const path = `${prefix}/${Date.now()}.webp`;
+      const { error } = await sb.storage.from("site").upload(path, await prepare(file), { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+      if (error) throw new Error(error.message);
+      onChange(path);
+    } catch (e) { setMsg("Yüklenemedi: " + (e as Error).message); } finally { setBusy(false); }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line-strong p-3">
+      <div className="relative grid aspect-video w-40 shrink-0 place-items-center overflow-hidden rounded-lg bg-black/40 text-[0.65rem] text-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
+        {value ? <img src={publicUrl(value)} alt="" className="size-full object-cover" /> : "Fotoğraf yok"}
+        {busy && <span className="absolute inset-0 grid place-items-center bg-black/70 text-xs text-fg">Yükleniyor…</span>}
+      </div>
+      <div className="space-y-2">
+        <p className="text-xs text-muted">İsteğe bağlı: soruda gösterilecek fotoğraf (yatay olması iyi olur). Telifsiz ya da sana ait olmalı.</p>
+        <div className="flex items-center gap-3">
+          <label className="btn btn-comic !px-4 !py-2 cursor-pointer">
+            {value ? "Değiştir" : "Fotoğraf ekle"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) pick(f); }} />
+          </label>
+          {value && <button type="button" className="text-xs text-ember" onClick={() => onChange(null)}>Kaldır</button>}
+        </div>
+        {msg && <p className="text-xs text-ember">{msg}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** After a question is saved with a different photo, the old file is removed from storage. */
+export async function dropOld(sb: SB, before: string | null, after: string | null) {
+  if (before && before !== after) await sb.storage.from("site").remove([before]);
 }

@@ -13,14 +13,19 @@ export async function rpc<T>(fn: string, args?: Record<string, unknown>): Promis
   return data as T;
 }
 
-export type PredQuestion = { id: string; position: number; q_tr: string; q_en: string; options: { id: string; tr: string; en: string }[] };
+export type PredQuestion = { id: string; position: number; q_tr: string; q_en: string; options: { id: string; tr: string; en: string }[]; image?: string | null };
 export type PredState = { lock_at: string; locked: boolean; revealed: boolean; answers: Record<string, string> | null };
 export type PredStats = { players: number; counts: Record<string, Record<string, number>> };
 export type Board = { nickname: string; score: number; correct?: number; answered?: number }[];
 
 export async function predictionData() {
+  // Before database update 4 there is no image column: read the questions without it.
+  const questions = async () => {
+    const r = await db().from("pred_questions").select("id, position, q_tr, q_en, options, image").order("position");
+    return r.error ? db().from("pred_questions").select("id, position, q_tr, q_en, options").order("position") : r;
+  };
   const [q, state, stats] = await Promise.all([
-    db().from("pred_questions").select("id, position, q_tr, q_en, options").order("position"),
+    questions(),
     rpc<PredState>("pred_state"),
     rpc<PredStats>("pred_stats"),
   ]);

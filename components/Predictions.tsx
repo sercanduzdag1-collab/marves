@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
+import { mediaUrl } from "@/lib/media";
 import type { PredQuestion, PredState, PredStats } from "@/lib/db";
 import { Bars } from "./Bars";
 import { Countdown } from "./Countdown";
@@ -114,6 +115,10 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
                 <h2 className="pt-1 text-lg font-bold leading-snug sm:text-xl">{locale === "tr" ? q.q_tr : q.q_en}</h2>
                 {flash === q.id && <span className="float-up ml-auto shrink-0 pt-1 text-xs font-bold uppercase tracking-widest text-doom">{d.saved}</span>}
               </div>
+              {q.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
+                <img src={mediaUrl(q.image)} alt="" loading="lazy" className="mt-5 aspect-video w-full rounded-xl border border-line-strong object-cover" />
+              )}
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {q.options.map((o) => {
                   const on = my === o.id, isRight = right === o.id, wrongMine = right && on && !isRight;
