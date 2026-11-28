@@ -143,22 +143,46 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
   );
 }
 
-/** Makes the player's prediction card on the server and hands it to the phone's share sheet (or downloads it). */
+/**
+ * Makes the player's prediction card on the server: a tall story card for Instagram, or a 16:9 card with a ready
+ * post for X. Phones get their share sheet; elsewhere the image is downloaded (and for X the post window opens,
+ * since a link alone cannot attach an image there).
+ */
 function ShareCard({ locale }: { locale: Locale }) {
   const { player } = usePlayer();
   const d = DICT[locale].card;
-  const [busy, setBusy] = useState(false);
-  async function share() {
+  const [busy, setBusy] = useState<"story" | "x" | null>(null);
+  const [hint, setHint] = useState("");
+  async function share(f: "story" | "x") {
     if (!player || busy) return;
-    setBusy(true);
+    setBusy(f); setHint("");
+    // Opened in the click itself, so pop-up blockers allow it; pointed at X once the image is ready.
+    const canFiles = typeof navigator.canShare === "function";
+    const win = f === "x" && !canFiles ? window.open("about:blank", "_blank") : null;
     try {
-      const res = await fetch("/api/predict/card", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...player, l: locale }) });
+      const res = await fetch("/api/predict/card", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...player, l: locale, f }) });
       if (!res.ok) throw new Error();
       const blob = await res.blob();
-      const file = new File([blob], "kehanet-tahminlerim.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: d.title }); return; }
+      const file = new File([blob], `kehanet-${f === "x" ? "x" : "hikaye"}.png`, { type: "image/png" });
+      const url = `${location.origin}/${locale}/predict`;
+      const text = d.post;
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: d.title, ...(f === "x" ? { text: `${text} ${url}` } : {}) }); return; }
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } catch { /* closed or failed */ } finally { setBusy(false); }
+      if (f === "x") {
+        const intent = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+        if (win) { win.opener = null; win.location.href = intent; } else window.open(intent, "_blank", "noopener");
+        setHint(d.xHint);
+      }
+      else setHint(d.storyHint);
+    } catch { win?.close(); /* closed or failed */ } finally { setBusy(null); }
   }
-  return <button type="button" className="btn btn-comic !px-5 !py-3" onClick={share} disabled={busy}>{busy ? d.making : d.share}</button>;
+  return (
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-comic !px-4 !py-3" onClick={() => share("story")} disabled={!!busy}>{busy === "story" ? d.making : d.story}</button>
+        <button type="button" className="btn btn-paper !px-4 !py-3" onClick={() => share("x")} disabled={!!busy}>{busy === "x" ? d.making : d.x}</button>
+      </div>
+      {hint && <p className="max-w-xs text-right text-xs text-soft">{hint}</p>}
+    </div>
+  );
 }

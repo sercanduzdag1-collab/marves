@@ -132,7 +132,9 @@ const tr = {
     card: "Günlük meydan okuma",
     cardText: "Herkese aynı 5 soru. Her gün yeni; serini kaçırma.",
   },
-  card: { share: "Tahminlerimi paylaş", making: "Hazırlanıyor…", title: "Benim Doomsday kehanetlerim" },
+  card: { share: "Tahminlerimi paylaş", making: "Hazırlanıyor…", title: "Benim Doomsday kehanetlerim", story: "Instagram hikâyesi", x: "X'te paylaş",
+    post: "Avengers: Doomsday için kehanetlerim hazır. Sen ne düşünüyorsun? 🔮",
+    xHint: "Görsel indirildi; açılan X penceresinde gönderiye ekleyebilirsin.", storyHint: "Görsel indirildi; Instagram'da hikâyene ekleyebilirsin." },
 };
 
 const en: typeof tr = {
@@ -265,7 +267,9 @@ const en: typeof tr = {
     card: "Daily challenge",
     cardText: "The same 5 questions for all. New every day; keep your streak.",
   },
-  card: { share: "Share my predictions", making: "Preparing…", title: "My Doomsday prophecies" },
+  card: { share: "Share my predictions", making: "Preparing…", title: "My Doomsday prophecies", story: "Instagram story", x: "Share on X",
+    post: "My Avengers: Doomsday prophecies are in. What's your call? 🔮",
+    xHint: "Image downloaded; add it to the post in the X window that opened.", storyHint: "Image downloaded; add it to your Instagram story." },
 };
 
 export const DICT = { tr, en };
