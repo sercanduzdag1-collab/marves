@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DICT, type Locale } from "@/lib/i18n";
-import { Mark } from "./Sigil";
 import { PlayerChip } from "./NickDialog";
 
 export function Header({ locale }: { locale: Locale }) {
@@ -15,7 +14,6 @@ export function Header({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-40 border-b border-line border-t-2 border-t-doom bg-bg/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href={`/${locale}`} className="flex items-center gap-2.5 text-doom" aria-label={d.brand}>
-          <Mark className="size-7" />
           <span className="display text-2xl tracking-[0.08em] text-fg">{d.brand}</span>
         </Link>
         <nav className="ml-auto hidden items-center gap-1 sm:flex">

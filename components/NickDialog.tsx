@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { KEY, NICK, usePlayer } from "@/lib/player";
-import { Mark } from "./Sigil";
 
 /** Choosing (or recovering) a nickname. After a new one is taken, its recovery code is shown once to keep. */
 export function NickDialog({ locale }: { locale: Locale }) {
@@ -39,7 +38,7 @@ export function NickDialog({ locale }: { locale: Locale }) {
     <dialog ref={ref} onClose={() => ask(false)} onClick={(e) => { if (e.target === ref.current) ask(false); }}
       className="m-auto w-[min(92vw,30rem)] bg-transparent p-0 text-fg backdrop:bg-black/75 backdrop:backdrop-blur-sm">
       <div className="plate plate-glow rise p-6 sm:p-8">
-        <div className="mb-6 flex items-center gap-3 text-doom"><Mark className="size-7" /><p className="eyebrow">{fresh ? d.code : d.title}</p></div>
+        <div className="mb-6 flex items-center gap-3 text-doom"><p className="eyebrow">{fresh ? d.code : d.title}</p></div>
         {fresh ? (
           <div>
             <p className="text-sm text-soft">{d.codeHint}</p>
