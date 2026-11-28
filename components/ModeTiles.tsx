@@ -32,7 +32,7 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {tiles.map((x) => (
-        <Link key={x.slug} href={`/${locale}/${x.slug}`} className={`panel group relative flex flex-col overflow-hidden p-5 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1 active:translate-x-0.5 active:translate-y-0.5 sm:min-h-64 sm:p-6 ${x.tone}`}>
+        <Link key={x.slug} href={`/${locale}/${x.slug}`} className={`panel group relative flex min-h-[11rem] flex-col overflow-hidden p-5 sm:min-h-[22rem] sm:p-7 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1 active:translate-x-0.5 active:translate-y-0.5 sm:min-h-64 sm:p-6 ${x.tone}`}>
           {img[x.slug] && (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
             <img src={img[x.slug]!} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity transition-opacity duration-300 group-hover:opacity-40" />
