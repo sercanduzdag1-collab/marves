@@ -30,4 +30,4 @@ export function middleware(req: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/((?!_next|.*\\..*).*)"] };
+export const config = { matcher: ["/((?!_next|icon|apple-icon|.*\\..*).*)"] };

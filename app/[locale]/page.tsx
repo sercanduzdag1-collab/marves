@@ -8,6 +8,7 @@ import { Countdown } from "@/components/Countdown";
 import { Bars } from "@/components/Bars";
 import { Intro, Ribbon } from "@/components/Intro";
 import { Burst } from "@/components/Burst";
+import { slot } from "@/lib/images";
 
 export const revalidate = 30;
 
@@ -15,6 +16,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const d = DICT[locale];
+  const img = { hero: slot("hero"), predict: slot("predict"), play: slot("play") };
   const data = await predictionData().catch(() => null);
   // The question with the most votes (or the first one) is shown live.
   const hot = data?.questions.slice().sort((a, b) => sum(data.stats.counts[b.id]) - sum(data.stats.counts[a.id]))[0];
@@ -51,7 +53,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="relative hidden md:block">
             <div className="relative mx-auto aspect-square w-full max-w-[460px] rotate-3 border-[4px] border-black bg-[#09090a] shadow-[10px_10px_0_#000]">
               <div className="dots-blue pointer-events-none absolute inset-0 opacity-30" />
-              <Sigil size={440} className="relative size-full p-6" />
+              {img.hero ? <img src={img.hero} alt="" className="relative size-full object-cover" /> : <Sigil size={440} className="relative size-full p-6" />}
             </div>
             <Burst text="18.12" sub={locale === "tr" ? "Vizyonda!" : "In cinemas!"} className="burst absolute -left-10 -top-8 size-44" />
             <Burst text={locale === "tr" ? "KİM?" : "WHO?"} color="#fff" className="burst absolute -bottom-10 -right-6 size-36 [animation-delay:-1.2s]" />
@@ -68,6 +70,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="grid gap-5 md:grid-cols-2">
         {([["predict", d.modes.predict, "01"], ["play", d.modes.play, "02"]] as const).map(([slug, [title, text], n]) => (
           <Link key={slug} href={`/${locale}/${slug}`} className={`group relative overflow-hidden p-7 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1 sm:p-9 ${slug === "predict" ? "bg-doom panel" : "bg-[#141416] panel-red border-black"}`}>
+            {img[slug] && <img src={img[slug]!} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-35 mix-blend-luminosity transition-opacity duration-300 group-hover:opacity-55" />}
             <span className={`pointer-events-none absolute inset-0 opacity-40 ${slug === "predict" ? "dots-dark" : "dots-blue opacity-15"}`} />
             
             <span className="display absolute right-6 bottom-2 text-[7rem] leading-none text-black/25 transition-colors group-hover:text-gold">{n}</span>

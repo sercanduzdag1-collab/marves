@@ -11,7 +11,8 @@ export function Header({ locale }: { locale: Locale }) {
   const other = locale === "tr" ? "en" : "tr";
   const links = [["predict", d.nav.predict], ["play", d.nav.play], ["leaderboard", d.nav.board]] as const;
   return (
-    <header className="sticky top-0 z-40 border-b border-line border-t-2 border-t-doom bg-bg/80 backdrop-blur-xl">
+    <>
+    <header className="sticky top-0 z-40 border-b border-line border-t-2 border-t-doom bg-bg/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href={`/${locale}`} className="flex items-center gap-2.5 text-doom" aria-label={d.brand}>
           <Mark className="size-7" />
@@ -28,13 +29,21 @@ export function Header({ locale }: { locale: Locale }) {
           <PlayerChip locale={locale} />
         </div>
       </div>
-      {/* Phones: the three sections as a bar under the header. */}
-      <nav className="grid grid-cols-3 border-t border-line sm:hidden">
-        {links.map(([slug, label]) => {
-          const on = path.startsWith(`/${locale}/${slug}`);
-          return <Link key={slug} href={`/${locale}/${slug}`} className={`py-2.5 text-center text-[0.68rem] font-bold uppercase tracking-[0.18em] ${on ? "text-doom" : "text-soft"}`}>{label}</Link>;
+    </header>
+      {/* Phones: an app-style tab bar at the bottom (outside the header, whose blur would trap it). */}
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t-[3px] border-black bg-[#111113]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
+        {([["", locale === "tr" ? "Ana" : "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], ["predict", d.nav.predict, "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3"], ["play", d.nav.play, "M7 5v14l12-7z"], ["leaderboard", d.nav.board, "M5 20V10m7 10V4m7 16v-7"]] as const).map(([slug, label, icon]) => {
+          const href = slug ? `/${locale}/${slug}` : `/${locale}`;
+          const on = slug ? path.startsWith(href) : path === href;
+          return (
+            <Link key={slug || "home"} href={href} className={`relative flex flex-col items-center gap-1 py-2.5 text-[0.6rem] font-extrabold uppercase tracking-[0.12em] active:scale-95 ${on ? "text-gold" : "text-soft"}`}>
+              {on && <span className="absolute inset-x-5 top-0 h-[3px] bg-doom" />}
+              <svg viewBox="0 0 24 24" className="size-6" fill={slug === "play" && on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
+              {label}
+            </Link>
+          );
         })}
       </nav>
-    </header>
+    </>
   );
 }
