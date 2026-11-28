@@ -113,7 +113,7 @@ export function Daily({ locale }: { locale: Locale }) {
   const dots = (
     <div className="flex justify-center gap-2" aria-label={pattern}>
       {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className={`size-4 border-2 border-black transition-colors ${pattern[i] === "1" ? "bg-ok" : pattern[i] === "0" ? "bg-doom" : i === pattern.length && phase === "play" ? "bg-gold" : "bg-white/15"}`} />
+        <span key={i} className={`hex size-5 transition-colors ${pattern[i] === "1" ? "bg-ok" : pattern[i] === "0" ? "bg-doom" : i === pattern.length && phase === "play" ? "bg-gold" : "bg-white/15"}`} />
       ))}
     </div>
   );
@@ -136,7 +136,7 @@ export function Daily({ locale }: { locale: Locale }) {
     </div>
   );
   const streakBadge = (
-    <p className={`mx-auto inline-flex items-center gap-2 border-[3px] border-black px-4 py-2 text-sm font-extrabold uppercase tracking-[0.15em] shadow-[4px_4px_0_#000] ${streak > 0 ? "bg-gold text-black" : "bg-white text-black"}`}>
+    <p className={`mx-auto inline-flex items-center gap-2 px-5 py-2 text-sm font-extrabold uppercase tracking-[0.15em] [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)] ${streak > 0 ? "tone-gold" : "tone-violet"}`}>
       {streak > 0 ? <>🔥 {d.streak(streak)}</> : d.noStreak}
     </p>
   );
@@ -148,7 +148,7 @@ export function Daily({ locale }: { locale: Locale }) {
       <p className="mx-auto mt-4 max-w-md text-soft">{d.lead}</p>
       <div className="mt-6">{ready && player && streakBadge}</div>
       <ul className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
-        {d.rules.map(([a, b], k) => <li key={a} className={`panel px-2 py-4 ${["bg-gold text-black", "bg-doom text-white", "bg-white text-black"][k]}`}><span className="display block text-2xl sm:text-3xl">{a}</span><span className="mt-1 block text-xs font-semibold opacity-75">{b}</span></li>)}
+        {d.rules.map(([a, b], k) => <li key={a} className={`panel px-2 py-4 ${["tone-gold", "tone-red", "tone-cyan"][k]}`}><span className="display block text-2xl sm:text-3xl">{a}</span><span className="mt-1 block text-xs font-semibold opacity-75">{b}</span></li>)}
       </ul>
       <div className="mt-8 flex flex-col items-center gap-3">
         <button type="button" className="btn btn-comic min-w-52" disabled={!ready || phase === "loading"} onClick={start}>{phase === "loading" ? "…" : player ? d.start : D.nick.title}</button>
@@ -166,7 +166,7 @@ export function Daily({ locale }: { locale: Locale }) {
       </div>
       <div className="mt-5">{dots}</div>
       <p className="mt-4 text-soft">{score} {D.board.points}{result.rank ? <> · <span className="font-bold text-gold">{d.rank(result.rank)}</span></> : null}</p>
-      <div className="mt-6">{result.streak > 0 ? <p className="mx-auto inline-flex items-center gap-2 border-[3px] border-black bg-gold px-4 py-2 text-sm font-extrabold uppercase tracking-[0.15em] text-black shadow-[4px_4px_0_#000]">🔥 {d.streak(result.streak)}</p> : null}</div>
+      <div className="mt-6">{result.streak > 0 ? <p className="mx-auto inline-flex items-center gap-2 px-5 py-2 text-sm font-extrabold uppercase tracking-[0.15em] tone-gold [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)]">🔥 {d.streak(result.streak)}</p> : null}</div>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button type="button" className="btn btn-comic" onClick={share}>{copied ? d.copied : d.share}</button>
       </div>

@@ -18,7 +18,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <Intro name={d.brand} tagline={d.tagline} skip={locale === "tr" ? "Geç" : "Skip"} />
       <section className="pt-8 sm:pt-14">
-        <h1 className="display mb-6 flex items-center gap-3 text-3xl sm:text-5xl"><span className="inline-block h-7 w-2 bg-doom shadow-[2px_2px_0_#000] sm:h-10" />{d.home.choose}</h1>
+        <h1 className="display ink mb-6 text-4xl text-white sm:text-6xl">{d.home.choose}</h1>
         <ModeTiles locale={locale} img={{ daily: img.daily, predict: img.predict, play: img.play }} total={data?.questions.length ?? 12} />
       </section>
     </>

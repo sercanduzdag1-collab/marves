@@ -124,7 +124,7 @@ export function Trivia({ locale }: { locale: Locale }) {
       <p className="eyebrow text-doom">{d.eyebrow}</p>
       <h1 className="display ink mt-4 text-white text-[clamp(3rem,10vw,6.5rem)]">{d.title}</h1>
       <ul className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
-        {d.rules.map(([a, b], k) => <li key={a} className={`panel px-2 py-4 ${["bg-gold text-black", "bg-doom text-white", "bg-white text-black"][k]}`}><span className="display block text-2xl sm:text-3xl">{a}</span><span className="mt-1 block text-xs font-semibold opacity-75">{b}</span></li>)}
+        {d.rules.map(([a, b], k) => <li key={a} className={`panel px-2 py-4 ${["tone-gold", "tone-red", "tone-cyan"][k]}`}><span className="display block text-2xl sm:text-3xl">{a}</span><span className="mt-1 block text-xs font-semibold opacity-75">{b}</span></li>)}
       </ul>
       <div className="mt-8 flex flex-col items-center gap-3">
         {ready && player && <p className="text-xs text-muted">{D.nick.signedAs}: <button type="button" className="font-semibold text-fg underline-offset-4 hover:underline" onClick={() => ask(true)}>{player.nick}</button></p>}

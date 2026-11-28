@@ -3,13 +3,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
+import { Bolt } from "./Bolt";
 
-/** The three games as equal tiles, each showing where this player stands (from this device's nickname). */
+/** The three games as energy tiles, each showing where this player stands (from this device's nickname). */
 type Img = { daily: string | null; predict: string | null; play: string | null };
 const ICONS = {
-  daily: "M4 7h16M4 7v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M4 7l1-3h14l1 3M9 12h6M9 16h4",
-  predict: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3",
-  play: "M7 5v14l12-7z",
+  daily: "M8 2v3M16 2v3M3.5 9h17M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5zM9 14l2 2 4-4",
+  predict: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
+  play: "M8 5.5v13l10.5-6.5z",
 };
 
 export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; total: number }) {
@@ -24,31 +25,36 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
   }, [player]);
 
   const tiles = [
-    { slug: "daily", t: d.daily, tone: "bg-gold text-black", status: daily?.played ? d.dailyDone(daily.played.correct) : d.dailyReady, badge: daily && daily.streak > 0 ? `🔥 ${daily.streak}` : null, done: !!daily?.played },
-    { slug: "predict", t: d.predict, tone: "bg-doom text-white", status: d.picks(picks ?? 0, total), badge: null, done: picks !== null && picks >= total && total > 0 },
-    { slug: "play", t: d.play, tone: "bg-[#141416] text-white", status: d.best, badge: null, done: false },
+    { slug: "daily", tone: "tone-gold", title: "text-white ink", bolt: ["#fff", "#ff6a00"], t: d.daily, status: daily?.played ? d.dailyDone(daily.played.correct) : d.dailyReady, badge: daily && daily.streak > 0 ? `🔥 ${daily.streak}` : null },
+    { slug: "predict", tone: "tone-violet", title: "t-gold", bolt: ["#ffe3ff", "#e040fb"], t: d.predict, status: d.picks(picks ?? 0, total), badge: null },
+    { slug: "play", tone: "tone-cyan", title: "t-gold", bolt: ["#e8fdff", "#33e1ff"], t: d.play, status: d.best, badge: null },
   ] as const;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {tiles.map((x) => (
-        <Link key={x.slug} href={`/${locale}/${x.slug}`} className={`panel group relative flex min-h-[11rem] flex-col overflow-hidden p-5 sm:min-h-[22rem] sm:p-7 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1 active:translate-x-0.5 active:translate-y-0.5 sm:min-h-64 sm:p-6 ${x.tone}`}>
+    <div className="grid gap-4 md:grid-cols-3">
+      {tiles.map((x, i) => (
+        <Link key={x.slug} href={`/${locale}/${x.slug}`} style={{ animationDelay: `${i * 90}ms` }}
+          className={`plate streaks rise group relative flex min-h-[11.5rem] flex-col overflow-hidden p-5 transition-transform duration-200 hover:-translate-y-1 sm:min-h-[22rem] sm:p-7 ${x.tone}`}>
           {img[x.slug] && (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
-            <img src={img[x.slug]!} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity transition-opacity duration-300 group-hover:opacity-40" />
+            <img src={img[x.slug]!} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-35 mix-blend-luminosity transition-[opacity,transform] duration-500 group-hover:scale-105 group-hover:opacity-50" />
           )}
-          <span className="display pointer-events-none absolute right-3 top-3 text-[4.5rem] leading-none opacity-[0.14]" aria-hidden>{["01", "02", "03"][["daily", "predict", "play"].indexOf(x.slug)]}</span>
+          {/* Light: a glow and a bolt that flickers. */}
+          <span className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-white/25 blur-3xl transition-opacity duration-300 group-hover:opacity-70" />
+          <Bolt className="zap pointer-events-none absolute -right-2 -top-6 h-48 w-14 rotate-12 opacity-90 sm:h-64 sm:w-20" color={x.bolt[0]} glow={x.bolt[1]} />
           <div className="relative flex items-start justify-between gap-3">
-            <svg viewBox="0 0 24 24" className="size-7 sm:size-9" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[x.slug]} /></svg>
-            {x.badge && <span className="mr-14 border-[2px] border-black bg-white px-2 py-0.5 text-xs font-extrabold text-black shadow-[2px_2px_0_#000]">{x.badge}</span>}
-          </div>
-          <p className="display relative mt-3 text-4xl sm:mt-auto sm:text-5xl">{x.t[0]}</p>
-          <p className="relative mt-1 text-sm font-semibold opacity-80">{x.t[1]}</p>
-          <div className="relative mt-4 flex items-center justify-between gap-3 border-t-2 border-current/20 pt-3">
-            <span className={`text-xs font-bold ${x.done ? "" : "opacity-80"}`}>{x.status}</span>
-            <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em]">{d.go}
-              <span className="grid size-8 place-items-center border-[2px] border-black bg-white text-black shadow-[2px_2px_0_#000] transition-transform group-hover:translate-x-1">→</span>
+            <span className="hex grid size-12 place-items-center bg-black/35 shadow-inner">
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[x.slug]} /></svg>
             </span>
+            {x.badge && <span className="mr-12 bg-black/45 px-2.5 py-1 text-xs font-extrabold text-white [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">{x.badge}</span>}
+          </div>
+          <div className="relative mt-auto pt-6">
+            <p className={`display text-5xl sm:text-6xl ${x.title}`}>{x.t[0]}</p>
+            <p className="mt-2 max-w-xs text-sm font-semibold opacity-90">{x.t[1]}</p>
+            <div className="mt-5 flex items-center justify-between gap-3 bg-black/30 py-2 pl-3 pr-2 [clip-path:polygon(8px_0,100%_0,100%_100%,0_100%,0_8px)]">
+              <span className="text-xs font-bold">{x.status}</span>
+              <span className="btn btn-gold !px-5 !py-2 !text-sm">{d.go} ▸</span>
+            </div>
           </div>
         </Link>
       ))}

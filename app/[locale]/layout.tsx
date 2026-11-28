@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Big_Shoulders, Manrope } from "next/font/google";
+import { Barlow_Condensed, Manrope } from "next/font/google";
 import { DICT, isLocale, LOCALES } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/env";
 import { PlayerProvider } from "@/lib/player";
@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { NickDialog } from "@/components/NickDialog";
 import "../globals.css";
 
-const display = Big_Shoulders({ subsets: ["latin", "latin-ext"], weight: ["700", "800", "900"], variable: "--font-display" });
+const display = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["700", "800", "900"], style: ["normal", "italic"], variable: "--font-display" });
 const sans = Manrope({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans" });
 
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
