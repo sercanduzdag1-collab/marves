@@ -13,10 +13,13 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
+  ...((process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://") ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const config: NextConfig = {
   poweredByHeader: false,
+  compress: true,
+  reactStrictMode: true,
   // The share card reads its fonts from disk.
   outputFileTracingIncludes: { "/api/card": ["./assets/*.ttf"] },
   async headers() {
@@ -29,6 +32,8 @@ const config: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
         { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        { key: "X-DNS-Prefetch-Control", value: "on" },
       ],
     }];
   },

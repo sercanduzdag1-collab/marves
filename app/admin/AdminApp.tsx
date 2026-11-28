@@ -59,13 +59,22 @@ function Panel({ sb }: { sb: SB }) {
   }, [sb]);
   const load = useCallback(() => call<Overview>("admin_overview").then(setData).catch((e) => setError(e.message === "forbidden" ? "Bu hesap yönetici olarak tanımlı değil." : "Yüklenemedi: " + e.message)), [call]);
   useEffect(() => { load(); }, [load]);
+  // Signs out after 30 minutes without activity, so a forgotten tab does not stay signed in.
+  useEffect(() => {
+    let t = window.setTimeout(() => sb.auth.signOut(), 30 * 60_000);
+    const reset = () => { window.clearTimeout(t); t = window.setTimeout(() => sb.auth.signOut(), 30 * 60_000); };
+    const ev = ["pointerdown", "keydown", "scroll"] as const;
+    ev.forEach((e) => addEventListener(e, reset, { passive: true }));
+    return () => { window.clearTimeout(t); ev.forEach((e) => removeEventListener(e, reset)); };
+  }, [sb]);
 
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="display text-5xl">Panel</h1>
         <div className="flex items-center gap-3 text-xs text-muted">
-          {data && <span>{data.players} oyuncu · {data.trivia} bilgi sorusu</span>}
+          {data && <span>{data.players} oyuncu · {data.trivia} bilgi sorusu · {data.questions.filter((q) => q.answer).length}/{data.questions.filter((q) => q.active).length} doğru cevap seçili</span>}
+          <button className="btn btn-ghost !px-4 !py-2" onClick={() => { setError(""); load(); }}>Yenile</button>
           <button className="btn btn-ghost !px-4 !py-2" onClick={() => sb.auth.signOut()}>Çıkış</button>
         </div>
       </div>
@@ -189,6 +198,10 @@ function Players({ call }: { call: Call }) {
   return (
     <div className="space-y-4">
       <input className="field" placeholder="Takma ad ara" value={q} onChange={(e) => setQ(e.target.value)} />
+      <button className="btn btn-ghost !px-4 !py-2" onClick={() => {
+        const csv = ["takma_ad,kayit,tahmin,puan", ...rows.map((r) => [`"${r.nickname.replace(/"/g, '""')}"`, r.created_at.slice(0, 10), r.picks, r.trivia ?? 0].join(","))].join("\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "oyuncular.csv"; a.click();
+      }}>CSV indir</button>
       <p className="text-xs text-muted">Bir takma adı silmek o oyuncunun tüm skorlarını ve tahminlerini siler; ad yeniden alınabilir hâle gelir.</p>
       {msg && <p className="text-sm text-doom">{msg}</p>}
       <ul className="plate divide-y divide-line">

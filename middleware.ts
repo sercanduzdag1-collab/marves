@@ -6,11 +6,11 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const LOCALES = ["tr", "en"] as const;
 const hits = new Map<string, { n: number; t: number }>();
-const LIMITS: [RegExp, number][] = [[/^\/api\/(claim|predict\/pick|predict\/mine)/, 60], [/^\/api\/trivia\/start/, 30], [/^\/api\//, 300]];
+const LIMITS: [RegExp, number][] = [[/^\/api\/card/, 20], [/^\/api\/(claim|predict\/pick|predict\/mine)/, 60], [/^\/api\/trivia\/start/, 30], [/^\/api\//, 300]];
 
 function limited(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  const rule = LIMITS.find(([re]) => re.test(path)); if (!rule || req.method === "GET") return false;
+  const rule = LIMITS.find(([re]) => re.test(path)); if (!rule || (req.method === "GET" && !path.startsWith("/api/card"))) return false;
   const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
   const key = `${rule[0].source}|${ip}`, now = Date.now();
   if (hits.size > 20000) for (const [k, v] of hits) if (now - v.t > 60_000) hits.delete(k);
