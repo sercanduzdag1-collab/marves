@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
 import { Sigil } from "./Sigil";
+import { Burst } from "./Burst";
 
+const POWS = ["POW!", "BAM!", "ZAP!", "WHAM!", "BOOM!"];
 
 /**
  * Endless mode, played against the server: it chooses each question, shuffles its options, keeps the answer,
@@ -167,6 +169,7 @@ export function Trivia({ locale }: { locale: Locale }) {
           <p className="eyebrow text-muted">{d.score}</p>
           <p className="display tabular text-4xl">{score}</p>
           {gain && <span key={gain.k} className="float-up absolute -top-3 right-0 text-sm font-bold text-ok">+{gain.v}</span>}
+          {gain && <div key={`pow-${gain.k}`} className="pointer-events-none absolute -left-28 -top-6 z-20 animate-[pop_.5s_cubic-bezier(.2,.9,.3,1.3)_both,intro-out_.3s_ease_.9s_forwards]"><Burst text={POWS[gain.k % POWS.length]} className="size-28 -rotate-12" /></div>}
         </div>
       </div>
 
