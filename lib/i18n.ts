@@ -16,6 +16,19 @@ const tr = {
   units: ["gün", "saat", "dakika", "saniye"],
   released: "Film vizyonda.",
   ribbon: ["Tahmin et", "Bilgini sına", "Doomsday", "Kim ölecek?", "Kim dönecek?", "18 Aralık"],
+  home: {
+    choose: "Ne oynamak istersin?",
+    daily: ["Günlük", "Herkese aynı 5 soru, her gün yeni."],
+    predict: ["Tahmin", "Doomsday hakkında 12 soru. Film çıkınca kim haklı?"],
+    play: ["Sonsuz", "15 saniye, tek hata. Rekoru kır."],
+    dailyReady: "Bugünün soruları hazır",
+    dailyDone: (c: number) => `Bugün ${c}/5 ✓`,
+    picks: (a: number, b: number) => (a ? `${a}/${b} tahmin yaptın` : "Henüz tahmin yok"),
+    best: "Sıralamaya gir",
+    go: "Oyna",
+    community: "Topluluk ne diyor",
+    all: "Tüm tahminler",
+  },
   how: {
     title: "Nasıl oynanır?",
     steps: [
@@ -151,6 +164,19 @@ const en: typeof tr = {
   units: ["days", "hours", "minutes", "seconds"],
   released: "The film is out.",
   ribbon: ["Predict", "Test yourself", "Doomsday", "Who dies?", "Who returns?", "18 December"],
+  home: {
+    choose: "What do you want to play?",
+    daily: ["Daily", "The same 5 questions for all, new every day."],
+    predict: ["Predict", "12 questions about Doomsday. Who'll be right?"],
+    play: ["Endless", "15 seconds, one miss. Beat the record."],
+    dailyReady: "Today's questions are ready",
+    dailyDone: (c: number) => `Today ${c}/5 ✓`,
+    picks: (a: number, b: number) => (a ? `${a}/${b} calls made` : "No calls yet"),
+    best: "Get on the board",
+    go: "Play",
+    community: "What the community says",
+    all: "All predictions",
+  },
   how: {
     title: "How it works",
     steps: [
