@@ -26,8 +26,8 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
 
   const tiles = [
     { slug: "daily", tone: "tone-gold", title: "text-white ink", bolt: ["#fff", "#ff6a00"], t: d.daily, status: daily?.played ? d.dailyDone(daily.played.correct) : d.dailyReady, badge: daily && daily.streak > 0 ? `🔥 ${daily.streak}` : null },
-    { slug: "predict", tone: "tone-violet", title: "t-gold", bolt: ["#fff6b0", "#ffcc00"], t: d.predict, status: d.picks(picks ?? 0, total), badge: null },
-    { slug: "play", tone: "tone-cyan", title: "t-gold", bolt: ["#e6f4ff", "#3fa9ff"], t: d.play, status: d.best, badge: null },
+    { slug: "predict", tone: "tone-violet", title: "t-gold", bolt: ["#fff6b0", "#ffd100"], t: d.predict, status: d.picks(picks ?? 0, total), badge: null },
+    { slug: "play", tone: "tone-cyan", title: "t-gold", bolt: ["#ffffff", "#2f8cff"], t: d.play, status: d.best, badge: null },
   ] as const;
 
   return (
