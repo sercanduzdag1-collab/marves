@@ -138,17 +138,19 @@ body::before {
 /* ── Answers: dark game buttons with lit edges; hex letter badge ───────────────────────────────────────────────── */
 .opt {
   display: flex; align-items: center; gap: 0.9rem; width: 100%; text-align: left; font-weight: 700; color: #fff;
-  background: linear-gradient(180deg, rgb(70 54 170 / 0.92), rgb(32 22 96 / 0.96));
-  box-shadow: inset 0 0 0 1.5px rgb(130 170 255 / 0.5), inset 0 2px 0 rgb(255 255 255 / 0.14);
+  background: linear-gradient(150deg, #4cf0ff 0%, #2f7bff 50%, #1b2f9e 100%);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.32), inset 0 2px 0 rgb(255 255 255 / 0.4);
+  text-shadow: 0 1px 2px rgb(4 18 70 / 0.55);
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   padding: 0.85rem 1rem; transition: transform .14s ease, box-shadow .14s ease, background .14s ease, opacity .2s;
 }
-.opt:hover:not(:disabled) { transform: translateX(3px); box-shadow: inset 0 0 0 2px var(--cyan), inset 0 0 24px -6px rgb(51 225 255 / 0.7); }
+.opt:hover:not(:disabled) { transform: translateX(3px); filter: brightness(1.12); box-shadow: inset 0 0 0 2px #fff, inset 0 2px 0 rgb(255 255 255 / 0.5), 0 0 22px -4px rgb(51 225 255 / 0.8); }
 .opt:active:not(:disabled) { transform: scale(0.99); }
 .opt:disabled { cursor: default; }
 .opt-key { display: grid; place-items: center; flex-shrink: 0; width: 2.2rem; height: 2rem; font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 1.15rem; color: #2a1300; background: linear-gradient(180deg, #fff08a, #ffc61a 50%, #ff9000); clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
-.opt-picked { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 24px -6px rgb(255 198 26 / 0.7); }
-.opt-right { background: linear-gradient(180deg, #5ff7a8, #19c46d) !important; color: #032312; box-shadow: inset 0 0 0 2px #bfffdc, 0 0 0 0 transparent !important; }
+.opt-picked { background: linear-gradient(150deg, #ffe066 0%, #ffb000 50%, #ff6a00 100%) !important; color: #2a1300; text-shadow: none; box-shadow: inset 0 0 0 2px #fff5c2, inset 0 2px 0 rgb(255 255 255 / 0.6) !important; }
+.opt-picked .opt-key { background: #2a1300; color: #ffd21f; }
+.opt-right { background: linear-gradient(180deg, #5ff7a8, #19c46d) !important; color: #032312; text-shadow: none; box-shadow: inset 0 0 0 2px #bfffdc, 0 0 0 0 transparent !important; }
 .opt-wrong { background: linear-gradient(180deg, #ff6b80, #d4113a) !important; color: #fff; }
 .opt-wrong .opt-key { background: #fff; color: var(--doom); }
 .opt-gone { opacity: 0.18; pointer-events: none; }
