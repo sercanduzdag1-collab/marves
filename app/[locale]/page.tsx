@@ -4,6 +4,7 @@ import { predictionData } from "@/lib/db";
 import { siteImages } from "@/lib/images";
 import { ModeTiles } from "@/components/ModeTiles";
 import { Intro } from "@/components/Intro";
+import { HomeBar } from "@/components/HomeBar";
 
 export const revalidate = 30;
 
@@ -18,6 +19,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <Intro name={d.brand} tagline={d.tagline} skip={locale === "tr" ? "Geç" : "Skip"} />
       <section className="pt-8 sm:pt-14">
+        <HomeBar locale={locale} />
         <h1 className="display ink mb-6 text-4xl text-white sm:text-6xl">{d.home.choose}</h1>
         <ModeTiles locale={locale} img={{ daily: img.daily, predict: img.predict, play: img.play }} total={data?.questions.length ?? 12} />
       </section>

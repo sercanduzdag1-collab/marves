@@ -14,6 +14,8 @@ Resmi olmayan, hayran yapımı bir Avengers: Doomsday tahmin ve bilgi oyunu. Tü
    - `supabase/migrations/0002_seed.sql`
    - `supabase/migrations/0003_features.sql` (günlük meydan okuma, görseller, istatistik, takma ad filtresi, iki adımlı doğrulama)
    - `supabase/migrations/0004_question_images.sql` (sorulara fotoğraf)
+   - `supabase/migrations/0005_question_quality.sql` (kategoriler, açıklamalar, gözden geçirilmiş ve yeni sorular)
+   - `supabase/migrations/0006_game_feel.sql` (kombo, cevap sonrası açıklama, profil)
 2. **Yönetici hesabı:**
    - **Authentication → Users → Add user** ile kendine bir e-posta ve güçlü bir şifre oluştur.
    - SQL Editor'de şunu çalıştır:

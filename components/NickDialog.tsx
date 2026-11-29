@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { KEY, NICK, usePlayer } from "@/lib/player";
@@ -80,10 +81,14 @@ export function PlayerChip({ locale }: { locale: Locale }) {
   const d = DICT[locale].nick;
   const { player, ready, ask } = usePlayer();
   if (!ready) return <span className="h-9 w-24" />;
+  // With a nickname, the chip opens the player's card; without one, the nickname dialog.
+  if (player) return (
+    <Link href={`/${locale}/profile`} className="flex max-w-[12rem] items-center gap-2 bg-white/10 py-1 pl-1 pr-3 text-xs font-bold transition-colors hover:bg-white/20 [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">
+      <span className="hex tone-gold grid size-7 shrink-0 place-items-center font-black">{[...player.nick][0]?.toLocaleUpperCase(locale)}</span>
+      <span className="truncate">{player.nick}</span>
+    </Link>
+  );
   return (
-    <button type="button" onClick={() => ask(true)} className="flex max-w-[12rem] items-center gap-2 rounded-full border border-line-strong px-3 py-2 text-xs font-semibold transition-colors hover:border-doom hover:text-doom">
-      <span className={`size-2 shrink-0 rounded-full ${player ? "bg-doom shadow-[0_0_8px_var(--doom)]" : "bg-muted"}`} />
-      <span className="truncate">{player ? player.nick : d.title}</span>
-    </button>
+    <button type="button" onClick={() => ask(true)} className="btn btn-gold !px-4 !py-2 !text-sm">{d.title}</button>
   );
 }

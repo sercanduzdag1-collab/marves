@@ -1,45 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DICT, isLocale, type Locale } from "@/lib/i18n";
-import { rpc, type Board } from "@/lib/db";
+import { DICT, isLocale } from "@/lib/i18n";
+import { rpc } from "@/lib/db";
+import { Leaderboard } from "@/components/Leaderboard";
 
 export const revalidate = 15;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; return isLocale(locale) ? { title: DICT[locale].board.title } : {};
 }
 
+type Row = { nickname: string; score: number; correct?: number; answered?: number; streak?: number };
 export default async function LeaderboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const d = DICT[locale].board;
-  const [trivia, preds] = await Promise.all([rpc<Board>("trivia_top", { n: 50 }).catch(() => []), rpc<Board>("pred_board", { n: 50 }).catch(() => [])]);
+  const [daily, trivia, predict] = await Promise.all([
+    rpc<Row[]>("daily_top", { n: 50 }).catch(() => []), rpc<Row[]>("trivia_top", { n: 50 }).catch(() => []), rpc<Row[]>("pred_board", { n: 50 }).catch(() => []),
+  ]);
   return (
-    <div className="pt-12 pb-10">
-      <h1 className="display ink rise text-white text-[clamp(3.2rem,11vw,7.5rem)]">{d.title}</h1>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
-        <Table title={d.predict} rows={preds} empty={d.pending} unit={d.points} extra={(r) => `${r.correct} ${d.answers}`} locale={locale} />
-        <Table title={d.trivia} rows={trivia} empty={d.empty} unit={d.points} extra={(r) => `${r.answered} ${d.answers}`} locale={locale} />
-      </div>
+    <div className="mx-auto max-w-3xl pt-8 pb-10 sm:pt-12">
+      <h1 className="display ink rise mb-6 text-[clamp(3rem,10vw,6rem)] text-white">{d.title}</h1>
+      <Leaderboard locale={locale} boards={{ daily: daily ?? [], trivia: trivia ?? [], predict: predict ?? [] }} />
     </div>
-  );
-}
-
-function Table({ title, rows, empty, unit, extra }: { title: string; rows: Board; empty: string; unit: string; extra: (r: Board[number]) => string; locale: Locale }) {
-  return (
-    <section className="plate p-5 sm:p-7">
-      <p className="eyebrow text-doom">{title}</p>
-      {rows.length === 0 ? <p className="mt-6 text-sm text-muted">{empty}</p> : (
-        <ol className="mt-4 divide-y divide-line">
-          {rows.map((r, i) => (
-            <li key={r.nickname} className="flex items-center gap-3 py-3">
-              <span className={`display tabular w-9 text-2xl ${i === 0 ? "text-gold glow" : i < 3 ? "text-gold" : "text-muted"}`}>{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate font-semibold">{r.nickname}</span>
-              <span className="tabular text-xs text-muted">{extra(r)}</span>
-              <span className="tabular w-20 text-right font-bold">{r.score} <span className="text-[0.65rem] font-normal text-muted">{unit}</span></span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
   );
 }

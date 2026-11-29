@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SUPABASE_URL } from "@/lib/env";
 import type { Call, SB } from "./AdminApp";
+import { CATEGORIES as CATS } from "@/lib/categories";
 
 /* ── Two-step sign-in: an authenticator app code on top of the password ───────────────────────────────────────── */
 export function MfaGate({ sb }: { sb: SB }) {
@@ -94,7 +95,7 @@ export function StatsTab({ call }: { call: Call }) {
 }
 
 /* ── Trivia questions ────────────────────────────────────────────────────────────────────────────────────────── */
-type TQ = { id: number | null; diff: number; q_tr: string; q_en: string; opts_tr: string[]; opts_en: string[]; answer: number; active: boolean; asked: number; right: number; image: string | null };
+type TQ = { id: number | null; diff: number; q_tr: string; q_en: string; opts_tr: string[]; opts_en: string[]; answer: number; active: boolean; asked: number; right: number; image: string | null; category?: string | null; fact_tr?: string | null; fact_en?: string | null };
 const DIFF = ["", "Kolay", "Orta", "Zor"];
 const pct = (q: TQ) => (q.asked ? Math.round((q.right / q.asked) * 100) : null);
 
@@ -125,7 +126,7 @@ export function TriviaTab({ call, sb }: { call: Call; sb: SB }) {
         {shown.map((r) => editing === r.id ? <li key={r.id}><TriviaEditor q={r} call={call} sb={sb} done={() => { setEditing(null); load(); }} /></li> : (
           <li key={r.id} className={`plate flex items-center gap-3 p-3 text-sm ${r.active ? "" : "opacity-50"}`}>
             <span className={`w-12 shrink-0 text-center text-[0.65rem] font-bold uppercase ${r.diff === 3 ? "text-ember" : r.diff === 2 ? "text-gold" : "text-ok"}`}>{DIFF[r.diff]}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.image && "🖼 "}{r.q_tr}</span><span className="block truncate text-xs text-muted">✓ {r.opts_tr[r.answer]}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.image && "🖼 "}{r.q_tr}</span><span className="block truncate text-xs text-muted">✓ {r.opts_tr[r.answer]}{r.category && CATS[r.category] ? ` · ${CATS[r.category][0]}` : ""}{r.fact_tr ? " · 💡" : ""}</span></span>
             <span className="w-24 shrink-0 text-right text-xs">
               {pct(r) === null ? <span className="text-muted">sorulmadı</span> : <><b>%{pct(r)}</b> <span className="text-muted">· {r.asked}</span>
                 <span className="mt-1 block h-1 overflow-hidden rounded bg-white/10"><span className="block h-full bg-ok" style={{ width: `${pct(r)}%` }} /></span></>}
@@ -144,8 +145,9 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
   const setOpt = (lang: "opts_tr" | "opts_en", i: number, text: string) => set({ [lang]: v[lang].map((o, k) => (k === i ? text : o)) } as Partial<TQ>);
   async function save() {
     setBusy(true); setMsg("");
-    try { await call("admin_trivia_save", { qid: v.id, d: v.diff, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}) }); await dropOld(sb, q.image, v.image); done(); }
-    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve dört seçenek gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message); }
+    try { await call("admin_trivia_save", { qid: v.id, d: v.diff, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}),
+      ...(v.category || q.category || v.fact_tr || q.fact_tr || v.fact_en || q.fact_en ? { cat: v.category || null, ftr: v.fact_tr ?? null, fen: v.fact_en ?? null } : {}) }); await dropOld(sb, q.image, v.image); done(); }
+    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve dört seçenek gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message === "category" ? "Geçersiz kategori." : (e as Error).message); }
     finally { setBusy(false); }
   }
   return (
@@ -158,6 +160,14 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
       <input className="field !py-2.5" placeholder="Soru (Türkçe)" value={v.q_tr} onChange={(e) => set({ q_tr: e.target.value })} />
       <input className="field !py-2.5" placeholder="Question (English)" value={v.q_en} onChange={(e) => set({ q_en: e.target.value })} />
       <ImageField sb={sb} prefix="trivia" value={v.image} onChange={(image) => set({ image })} />
+      <select className="field !w-auto !py-2 text-sm" value={v.category ?? ""} onChange={(e) => set({ category: e.target.value || null })} aria-label="Kategori">
+        <option value="">Kategori yok</option>
+        {Object.entries(CATS).map(([k, [tr]]) => <option key={k} value={k}>{tr}</option>)}
+      </select>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <textarea className="field !py-2 text-sm" rows={2} placeholder="Biliyor muydun? (cevaptan sonra gösterilir)" value={v.fact_tr ?? ""} onChange={(e) => set({ fact_tr: e.target.value })} />
+        <textarea className="field !py-2 text-sm" rows={2} placeholder="Did you know? (shown after the answer)" value={v.fact_en ?? ""} onChange={(e) => set({ fact_en: e.target.value })} />
+      </div>
       <p className="text-xs text-muted">Doğru cevabın yanındaki daireyi işaretle. Seçenekler oyunda her seferinde karıştırılır.</p>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="grid grid-cols-[1.5rem_1fr_1fr] items-center gap-2">
