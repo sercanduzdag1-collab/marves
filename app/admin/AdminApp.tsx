@@ -6,6 +6,7 @@ export type SB = ReturnType<typeof makeClient>;
 const makeClient = () => createClient(SUPABASE_URL, SUPABASE_KEY);
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 import { Banned, dropOld, ImageField, ImagesTab, MfaGate, StatsTab, TriviaTab } from "./Extra";
+import { Area, Chip, Field, Input, SaveBar, Toggle } from "./ui";
 
 /**
  * The panel. Signs in with a Supabase account and calls the admin functions, which check in the database that
@@ -90,21 +91,24 @@ function Panel({ sb }: { sb: SB }) {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="display text-5xl">Panel</h1>
-        <div className="flex items-center gap-3 text-xs text-muted">
-          {data && <span>{data.players} oyuncu · {data.trivia} bilgi sorusu · {data.questions.filter((q) => q.answer).length}/{data.questions.filter((q) => q.active).length} doğru cevap seçili</span>}
-          <button className="btn btn-ghost !px-4 !py-2" onClick={() => { setError(""); load(); }}>Yenile</button>
-          <button className="btn btn-ghost !px-4 !py-2" onClick={() => sb.auth.signOut()}>Çıkış</button>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="display t-gold text-4xl sm:text-5xl">Panel</h1>
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="Yenile" className="grid size-11 place-items-center rounded-xl bg-white/10 text-lg" onClick={() => { setError(""); load(); }}>↻</button>
+          <button type="button" className="min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold" onClick={() => sb.auth.signOut()}>Çıkış</button>
         </div>
       </div>
+      {data && <p className="mb-4 text-xs text-muted">{data.players} oyuncu · {data.trivia} bilgi sorusu · {data.questions.filter((q) => q.answer).length}/{data.questions.filter((q) => q.active).length} doğru cevap seçili</p>}
       {error && <p className="mb-6 text-ember">{error}</p>}
       {data && (
         <>
-          <div className="mb-6 flex flex-wrap gap-2">
-            {([["stats", "İstatistik"], ["questions", "Tahmin soruları"], ["state", "Kilit ve sonuçlar"], ["trivia", "Bilgi soruları"], ["images", "Görseller"], ["players", "Oyuncular"]] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-widest ${tab === k ? "bg-doom text-bg" : "border border-line-strong text-soft"}`}>{l}</button>
-            ))}
+          {/* Tabs: one scrollable row that stays at the top. */}
+          <div className="sticky top-0 z-20 -mx-4 mb-5 overflow-x-auto bg-[#0d0b0b]/95 px-4 py-2 backdrop-blur [scrollbar-width:none]">
+            <div className="flex w-max gap-1.5">
+              {([["stats", "📊 İstatistik"], ["questions", "🔮 Tahmin"], ["state", "🔒 Kilit"], ["trivia", "❓ Bilgi"], ["images", "🖼 Görseller"], ["players", "👥 Oyuncular"]] as const).map(([k, l]) => (
+                <button key={k} type="button" onClick={() => setTab(k)} className={`min-h-11 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-colors ${tab === k ? "bg-gold text-black" : "bg-white/8 text-soft"}`}>{l}</button>
+              ))}
+            </div>
           </div>
           {tab === "questions" && <Questions data={data} call={call} reload={load} sb={sb} />}
           {tab === "state" && <StateForm data={data} call={call} reload={load} />}
@@ -149,17 +153,20 @@ function StateForm({ data, call, reload }: { data: Overview; call: Call; reload:
 
 function Questions({ data, call, reload, sb }: { data: Overview; call: Call; reload: () => void; sb: SB }) {
   const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
   const blank: Q = { id: null, position: (data.questions.at(-1)?.position ?? 0) + 1, q_tr: "", q_en: "", options: [{ id: "a", tr: "", en: "" }, { id: "b", tr: "", en: "" }], active: true, answer: null, counts: {} };
   return (
-    <div className="space-y-5">
-      {data.questions.map((q) => <QuestionEditor key={q.id} q={q} call={call} reload={reload} sb={sb} />)}
-      {adding ? <QuestionEditor q={blank} call={call} sb={sb} reload={() => { setAdding(false); reload(); }} /> : <button className="btn btn-ghost" onClick={() => setAdding(true)}>+ Yeni soru</button>}
+    <div className="space-y-3">
+      <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => { setAdding(true); setOpen("new"); }}>+ Yeni tahmin sorusu</button>
+      {adding && open === "new" && <QuestionEditor q={blank} call={call} sb={sb} open onToggle={() => { setAdding(false); setOpen(null); }} reload={() => { setAdding(false); setOpen(null); reload(); }} />}
+      {data.questions.map((q) => <QuestionEditor key={q.id} q={q} call={call} reload={reload} sb={sb} open={open === q.id} onToggle={() => setOpen(open === q.id ? null : q.id)} />)}
     </div>
   );
 }
 
-function QuestionEditor({ q, call, reload, sb }: { q: Q; call: Call; reload: () => void; sb: SB }) {
+function QuestionEditor({ q, call, reload, sb, open, onToggle }: { q: Q; call: Call; reload: () => void; sb: SB; open: boolean; onToggle: () => void }) {
   const [v, setV] = useState(q), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  // Edits stay in the form until saved; marking the right answer does not reset them.
   const total = Object.values(q.counts).reduce((a, b) => a + b, 0);
   const set = (patch: Partial<Q>) => setV((x) => ({ ...x, ...patch }));
   const setOpt = (i: number, patch: Partial<Opt>) => set({ options: v.options.map((o, k) => (k === i ? { ...o, ...patch } : o)) });
@@ -169,49 +176,85 @@ function QuestionEditor({ q, call, reload, sb }: { q: Q; call: Call; reload: () 
       if (q.id && q.options.some((o) => !v.options.find((x) => x.id === o.id)) && !confirm("Silinen seçenekleri işaretleyen oyuncuların tahminleri de silinecek. Devam edilsin mi?")) return;
       await call("admin_save_question", { qid: v.id, pos: v.position, tr: v.q_tr, en: v.q_en, opts: v.options, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}) });
       await dropOld(sb, q.image ?? null, v.image ?? null);
-      setMsg("Kaydedildi"); reload();
-    } catch (e) { setMsg((e as Error).message === "options" ? "Seçenekler eksik: her seçeneğin Türkçe ve İngilizce metni olmalı (2–8 seçenek)." : (e as Error).message === "text" ? "Soru metni boş olamaz." : (e as Error).message); }
+      setMsg("Kaydedildi ✓"); reload();
+    } catch (e) { setMsg((e as Error).message === "options" ? "Her seçeneğin Türkçe ve İngilizce metni olmalı (2–8 seçenek)." : (e as Error).message === "text" ? "Soru metni boş olamaz." : (e as Error).message); }
     finally { setBusy(false); }
   };
+  const setAnswer = async (option: string | null) => {
+    try { await call("admin_set_answer", { qid: q.id, option }); reload(); } catch (err) { setMsg((err as Error).message); }
+  };
+  const answerText = q.options.find((o) => o.id === q.answer)?.tr;
+
   return (
-    <section className={`plate space-y-3 p-5 ${v.active ? "" : "opacity-60"}`}>
-      <div className="flex items-center gap-3">
-        <input type="number" className="field !w-20 !py-2 text-center" value={v.position} onChange={(e) => set({ position: Number(e.target.value) })} title="Sıra" />
-        <label className="flex items-center gap-2 text-xs text-soft"><input type="checkbox" checked={v.active} onChange={(e) => set({ active: e.target.checked })} /> Yayında</label>
-        {q.id && <span className="ml-auto text-xs text-muted">{total} tahmin</span>}
-      </div>
-      <input className="field !py-2.5" placeholder="Soru (Türkçe)" value={v.q_tr} onChange={(e) => set({ q_tr: e.target.value })} />
-      <input className="field !py-2.5" placeholder="Question (English)" value={v.q_en} onChange={(e) => set({ q_en: e.target.value })} />
-      <ImageField sb={sb} prefix="questions" value={v.image ?? null} onChange={(image) => set({ image })} />
-      <div className="space-y-2">
-        {v.options.map((o, i) => (
-          <div key={o.id} className="grid grid-cols-[1.5rem_1fr_1fr_auto] items-center gap-2">
-            <span className="text-xs font-bold text-muted">{o.id}</span>
-            <input className="field !py-2 text-sm" placeholder="Seçenek" value={o.tr} onChange={(e) => setOpt(i, { tr: e.target.value })} />
-            <input className="field !py-2 text-sm" placeholder="Option" value={o.en} onChange={(e) => setOpt(i, { en: e.target.value })} />
-            <span className="flex items-center gap-2 text-xs text-muted">
-              {q.counts[o.id] ?? 0}
-              {v.options.length > 2 && <button className="text-ember" onClick={() => set({ options: v.options.filter((_, k) => k !== i) })} aria-label="Seçeneği sil">✕</button>}
+    <section className={`plate overflow-visible ${open ? "plate-glow" : ""}`}>
+      {/* Collapsed: one tap target with the essentials. */}
+      <button type="button" onClick={onToggle} className="flex w-full items-start gap-3 p-4 text-left sm:p-5">
+        <span className="display grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-lg">{q.id ? v.position : "+"}</span>
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 font-semibold leading-snug">{q.id ? q.q_tr : "Yeni soru"}</span>
+          {q.id && (
+            <span className="mt-1.5 flex flex-wrap gap-1.5">
+              <Chip tone={q.active ? "bg-ok/20 text-ok" : "bg-white/10 text-muted"}>{q.active ? "Yayında" : "Taslak"}</Chip>
+              <Chip>{total} tahmin</Chip>
+              {q.image && <Chip>🖼 Fotoğraf</Chip>}
+              <Chip tone={q.answer ? "bg-gold/20 text-gold" : "bg-white/10 text-muted"}>{q.answer ? `✓ ${answerText}` : "Cevap yok"}</Chip>
             </span>
-          </div>
-        ))}
-        {v.options.length < 8 && <button className="text-xs text-doom" onClick={() => set({ options: [...v.options, { id: nextId(v.options), tr: "", en: "" }] })}>+ Seçenek ekle</button>}
-      </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
-        <button className="btn btn-doom !px-5 !py-2.5" onClick={save} disabled={busy}>Kaydet</button>
-        {q.id && (
-          <>
-            <label className="flex items-center gap-2 text-xs text-soft">Doğru cevap:
-              <select className="field !w-auto !py-2 text-sm" value={q.answer ?? ""} onChange={async (e) => { try { await call("admin_set_answer", { qid: q.id, option: e.target.value || null }); reload(); } catch (err) { setMsg((err as Error).message); } }}>
-                <option value="">—</option>
-                {q.options.map((o) => <option key={o.id} value={o.id}>{o.id}: {o.tr}</option>)}
-              </select>
+          )}
+        </span>
+        <span className={`mt-1 text-soft transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+      </button>
+
+      {open && (
+        <div className="space-y-5 border-t border-white/10 px-4 pt-4 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Toggle on={v.active} onChange={(active) => set({ active })} label="Yayında" />
+            <label className="flex items-center gap-2 text-sm text-soft">Sıra
+              <Input type="number" inputMode="numeric" className="!w-20 text-center" value={v.position} onChange={(e) => set({ position: Number(e.target.value) })} />
             </label>
-            <button className="ml-auto text-xs text-ember" onClick={async () => { if (confirm("Soru ve bu soruya yapılan tüm tahminler silinsin mi?")) { await call("admin_delete_question", { qid: q.id }); reload(); } }}>Soruyu sil</button>
-          </>
-        )}
-        {msg && <span className="text-xs text-doom">{msg}</span>}
-      </div>
+          </div>
+          <Field label="Soru · Türkçe"><Area value={v.q_tr} onChange={(q_tr) => set({ q_tr })} placeholder="ör. Latveria cadıları sizce kim?" /></Field>
+          <Field label="Question · English"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. Who are the witches of Latveria?" /></Field>
+          <ImageField sb={sb} prefix="questions" value={v.image ?? null} onChange={(image) => set({ image })} />
+
+          <div>
+            <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Seçenekler {q.id && <span className="normal-case tracking-normal text-muted">· doğru cevabı film çıkınca &quot;Doğru&quot; ile işaretle</span>}</p>
+            <div className="space-y-3">
+              {v.options.map((o, i) => {
+                const isAnswer = !!q.id && q.answer === o.id;
+                return (
+                  <div key={o.id} className={`rounded-xl border p-3 ${isAnswer ? "border-ok bg-ok/10" : "border-white/10 bg-black/25"}`}>
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="display grid size-8 place-items-center rounded-md bg-gold text-base text-black">{o.id.toUpperCase()}</span>
+                      <span className="text-xs text-muted">{q.counts[o.id] ?? 0} tahmin</span>
+                      <span className="ml-auto flex items-center gap-1.5">
+                        {q.id && q.options.some((x) => x.id === o.id) && (
+                          <button type="button" onClick={() => setAnswer(isAnswer ? null : o.id)} className={`min-h-9 rounded-lg px-3 text-xs font-bold ${isAnswer ? "bg-ok text-black" : "bg-white/10 text-soft"}`}>{isAnswer ? "✓ Doğru" : "Doğru"}</button>
+                        )}
+                        {v.options.length > 2 && <button type="button" aria-label="Seçeneği sil" onClick={() => set({ options: v.options.filter((_, k) => k !== i) })} className="grid size-9 place-items-center rounded-lg bg-white/10 text-ember">✕</button>}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      <Input placeholder="Seçenek (Türkçe)" value={o.tr} onChange={(e) => setOpt(i, { tr: e.target.value })} />
+                      <Input placeholder="Option (English)" value={o.en} onChange={(e) => setOpt(i, { en: e.target.value })} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {v.options.length < 8 && (
+              <button type="button" onClick={() => set({ options: [...v.options, { id: nextId(v.options), tr: "", en: "" }] })}
+                className="mt-3 min-h-12 w-full rounded-xl border border-dashed border-white/25 text-sm font-bold text-soft hover:border-gold hover:text-gold">+ Seçenek ekle</button>
+            )}
+          </div>
+
+          <SaveBar>
+            <button type="button" className="btn btn-gold flex-1 sm:flex-none" onClick={save} disabled={busy}>{busy ? "…" : "Kaydet"}</button>
+            <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-semibold text-soft" onClick={() => { setV(q); setMsg(""); onToggle(); }}>Kapat</button>
+            {q.id && <button type="button" className="ml-auto min-h-11 rounded-lg px-3 text-sm font-semibold text-ember" onClick={async () => { if (confirm("Soru ve bu soruya yapılan tüm tahminler silinsin mi?")) { await call("admin_delete_question", { qid: q.id }); reload(); } }}>Sil</button>}
+            {msg && <p className="w-full text-sm text-gold">{msg}</p>}
+          </SaveBar>
+        </div>
+      )}
     </section>
   );
 }

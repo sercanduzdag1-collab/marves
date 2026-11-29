@@ -7,5 +7,5 @@ const sans = Manrope({ subsets: ["latin", "latin-ext"], weight: ["400", "600", "
 export const metadata: Metadata = { title: "KEHANET · Panel", robots: { index: false, follow: false } };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="tr" className={`${display.variable} ${sans.variable}`}><body><main className="mx-auto max-w-4xl px-4 py-10">{children}</main></body></html>;
+  return <html lang="tr" className={`${display.variable} ${sans.variable}`}><body><main className="mx-auto max-w-3xl px-4 pt-4 pb-16 sm:pt-10">{children}</main></body></html>;
 }

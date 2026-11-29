@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SUPABASE_URL } from "@/lib/env";
 import type { Call, SB } from "./AdminApp";
+import { Area, Chip, Field, Input, SaveBar, Seg, Toggle } from "./ui";
 import { CATEGORIES as CATS } from "@/lib/categories";
 
 /* ── Two-step sign-in: an authenticator app code on top of the password ───────────────────────────────────────── */
@@ -111,27 +112,34 @@ export function TriviaTab({ call, sb }: { call: Call; sb: SB }) {
   }, [rows, search, sort]);
   const blank: TQ = { id: null, diff: 2, q_tr: "", q_en: "", opts_tr: ["", "", "", ""], opts_en: ["", "", "", ""], answer: 0, active: true, asked: 0, right: 0, image: null };
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <input className="field !w-auto min-w-0 flex-1 !py-2.5" placeholder="Soru ara" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className="field !w-auto !py-2.5 text-sm" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-          <option value="id">Sıraya göre</option><option value="hard">En az bilinen önce</option><option value="easy">En çok bilinen önce</option>
-        </select>
-        <button className="btn btn-doom !px-4 !py-2.5" onClick={() => setEditing("new")}>+ Yeni soru</button>
-      </div>
-      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} soru. Yüzde, sorunun kaç kez doğru bilindiğini gösterir (yalnızca toplamlar tutulur). Herkesin bildiği soruyu &quot;Kolay&quot;, kimsenin bilemediğini &quot;Zor&quot; yapabilir ya da yayından kaldırabilirsin.</p>
+    <div className="space-y-3">
+      <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni bilgi sorusu</button>
+      <Input type="search" placeholder="🔎 Soru ara" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <Seg value={sort} onChange={setSort} options={[["id", "Sıraya göre"], ["hard", "En az bilinen"], ["easy", "En çok bilinen"]]} />
+      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} soru. Yüzde, sorunun kaç kez doğru bilindiğini gösterir.</p>
       {msg && <p className="text-sm text-doom">{msg}</p>}
       {editing === "new" && <TriviaEditor q={blank} call={call} sb={sb} done={() => { setEditing(null); load(); }} />}
       <ul className="space-y-2">
         {shown.map((r) => editing === r.id ? <li key={r.id}><TriviaEditor q={r} call={call} sb={sb} done={() => { setEditing(null); load(); }} /></li> : (
-          <li key={r.id} className={`plate flex items-center gap-3 p-3 text-sm ${r.active ? "" : "opacity-50"}`}>
-            <span className={`w-12 shrink-0 text-center text-[0.65rem] font-bold uppercase ${r.diff === 3 ? "text-ember" : r.diff === 2 ? "text-gold" : "text-ok"}`}>{DIFF[r.diff]}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.image && "🖼 "}{r.q_tr}</span><span className="block truncate text-xs text-muted">✓ {r.opts_tr[r.answer]}{r.category && CATS[r.category] ? ` · ${CATS[r.category][0]}` : ""}{r.fact_tr ? " · 💡" : ""}</span></span>
-            <span className="w-24 shrink-0 text-right text-xs">
-              {pct(r) === null ? <span className="text-muted">sorulmadı</span> : <><b>%{pct(r)}</b> <span className="text-muted">· {r.asked}</span>
-                <span className="mt-1 block h-1 overflow-hidden rounded bg-white/10"><span className="block h-full bg-ok" style={{ width: `${pct(r)}%` }} /></span></>}
-            </span>
-            <button className="text-xs text-gold" onClick={() => setEditing(r.id)}>Düzenle</button>
+          <li key={r.id}>
+            <button type="button" onClick={() => setEditing(r.id)} className={`plate flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-white/5 ${r.active ? "" : "opacity-50"}`}>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 font-semibold leading-snug">{r.q_tr}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <Chip tone={r.diff === 3 ? "bg-doom/25 text-doom" : r.diff === 2 ? "bg-gold/20 text-gold" : "bg-ok/20 text-ok"}>{DIFF[r.diff]}</Chip>
+                  {r.category && CATS[r.category] && <Chip>{CATS[r.category][0]}</Chip>}
+                  {r.image && <Chip>🖼</Chip>}
+                  {r.fact_tr && <Chip>💡</Chip>}
+                  {!r.active && <Chip>Taslak</Chip>}
+                  <span className="text-xs text-muted">✓ {r.opts_tr[r.answer]}</span>
+                </span>
+              </span>
+              <span className="w-14 shrink-0 text-right text-xs">
+                {pct(r) === null ? <span className="text-muted">—</span> : <><b className="text-base">%{pct(r)}</b>
+                  <span className="mt-1 block h-1 overflow-hidden rounded bg-white/10"><span className="block h-full bg-ok" style={{ width: `${pct(r)}%` }} /></span>
+                  <span className="text-muted">{r.asked} kez</span></>}
+              </span>
+            </button>
           </li>
         ))}
       </ul>
@@ -151,36 +159,44 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
     finally { setBusy(false); }
   }
   return (
-    <section className="plate plate-glow space-y-3 p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <select className="field !w-auto !py-2 text-sm" value={v.diff} onChange={(e) => set({ diff: Number(e.target.value) })}>{[1, 2, 3].map((d) => <option key={d} value={d}>{DIFF[d]}</option>)}</select>
-        <label className="flex items-center gap-2 text-xs text-soft"><input type="checkbox" checked={v.active} onChange={(e) => set({ active: e.target.checked })} /> Yayında</label>
-        {q.id && <span className="ml-auto text-xs text-muted">#{q.id}</span>}
+    <section className="plate plate-glow space-y-5 px-4 pt-4 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-bold">{q.id ? `Soru #${q.id}` : "Yeni bilgi sorusu"}</p>
+        <Toggle on={v.active} onChange={(active) => set({ active })} label="Yayında" />
       </div>
-      <input className="field !py-2.5" placeholder="Soru (Türkçe)" value={v.q_tr} onChange={(e) => set({ q_tr: e.target.value })} />
-      <input className="field !py-2.5" placeholder="Question (English)" value={v.q_en} onChange={(e) => set({ q_en: e.target.value })} />
+      <Field label="Zorluk"><Seg value={v.diff} onChange={(diff) => set({ diff })} options={[[1, "Kolay", "bg-ok text-black"], [2, "Orta", "bg-gold text-black"], [3, "Zor", "bg-doom text-white"]]} /></Field>
+      <Field label="Kategori"><Seg value={v.category ?? ""} onChange={(c) => set({ category: c || null })} options={[["", "Yok"], ...Object.entries(CATS).map(([k, [tr]]) => [k, tr] as [string, string])]} /></Field>
+      <Field label="Soru · Türkçe"><Area value={v.q_tr} onChange={(q_tr) => set({ q_tr })} placeholder="ör. Thor'un çekicinin adı nedir?" /></Field>
+      <Field label="Question · English"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. What is Thor's hammer called?" /></Field>
       <ImageField sb={sb} prefix="trivia" value={v.image} onChange={(image) => set({ image })} />
-      <select className="field !w-auto !py-2 text-sm" value={v.category ?? ""} onChange={(e) => set({ category: e.target.value || null })} aria-label="Kategori">
-        <option value="">Kategori yok</option>
-        {Object.entries(CATS).map(([k, [tr]]) => <option key={k} value={k}>{tr}</option>)}
-      </select>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <textarea className="field !py-2 text-sm" rows={2} placeholder="Biliyor muydun? (cevaptan sonra gösterilir)" value={v.fact_tr ?? ""} onChange={(e) => set({ fact_tr: e.target.value })} />
-        <textarea className="field !py-2 text-sm" rows={2} placeholder="Did you know? (shown after the answer)" value={v.fact_en ?? ""} onChange={(e) => set({ fact_en: e.target.value })} />
-      </div>
-      <p className="text-xs text-muted">Doğru cevabın yanındaki daireyi işaretle. Seçenekler oyunda her seferinde karıştırılır.</p>
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="grid grid-cols-[1.5rem_1fr_1fr] items-center gap-2">
-          <input type="radio" name={`ans-${q.id ?? "new"}`} checked={v.answer === i} onChange={() => set({ answer: i })} aria-label={`${i + 1}. seçenek doğru`} />
-          <input className={`field !py-2 text-sm ${v.answer === i ? "!border-ok" : ""}`} placeholder={`Seçenek ${i + 1}`} value={v.opts_tr[i]} onChange={(e) => setOpt("opts_tr", i, e.target.value)} />
-          <input className={`field !py-2 text-sm ${v.answer === i ? "!border-ok" : ""}`} placeholder={`Option ${i + 1}`} value={v.opts_en[i]} onChange={(e) => setOpt("opts_en", i, e.target.value)} />
+      <div>
+        <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Seçenekler · doğru olanı &quot;Doğru&quot; ile işaretle</p>
+        <div className="space-y-3">
+          {[0, 1, 2, 3].map((i) => {
+            const ok = v.answer === i;
+            return (
+              <div key={i} className={`rounded-xl border p-3 ${ok ? "border-ok bg-ok/10" : "border-white/10 bg-black/25"}`}>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="display grid size-8 place-items-center rounded-md bg-gold text-base text-black">{"ABCD"[i]}</span>
+                  <button type="button" onClick={() => set({ answer: i })} className={`ml-auto min-h-9 rounded-lg px-3 text-xs font-bold ${ok ? "bg-ok text-black" : "bg-white/10 text-soft"}`}>{ok ? "✓ Doğru cevap" : "Doğru"}</button>
+                </div>
+                <div className="space-y-2">
+                  <Input placeholder={`Seçenek ${i + 1} (Türkçe)`} value={v.opts_tr[i]} onChange={(e) => setOpt("opts_tr", i, e.target.value)} />
+                  <Input placeholder={`Option ${i + 1} (English)`} value={v.opts_en[i]} onChange={(e) => setOpt("opts_en", i, e.target.value)} />
+                </div>
+              </div>
+            );
+          })}
         </div>
-      ))}
-      <div className="flex items-center gap-3 border-t border-line pt-3">
-        <button className="btn btn-doom !px-5 !py-2.5" onClick={save} disabled={busy}>Kaydet</button>
-        <button className="text-xs text-muted" onClick={done}>Vazgeç</button>
-        {msg && <span className="text-xs text-ember">{msg}</span>}
+        <p className="mt-2 text-xs text-muted">Seçenekler oyunda her seferinde karıştırılır.</p>
       </div>
+      <Field label="💡 Biliyor muydun? · Türkçe" hint="Cevaptan sonra gösterilir. Kısa ve doğru bir bilgi."><Area value={v.fact_tr ?? ""} onChange={(fact_tr) => set({ fact_tr })} /></Field>
+      <Field label="💡 Did you know? · English"><Area value={v.fact_en ?? ""} onChange={(fact_en) => set({ fact_en })} /></Field>
+      <SaveBar>
+        <button type="button" className="btn btn-gold flex-1 sm:flex-none" onClick={save} disabled={busy}>{busy ? "…" : "Kaydet"}</button>
+        <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-semibold text-soft" onClick={done}>Kapat</button>
+        {msg && <p className="w-full text-sm text-ember">{msg}</p>}
+      </SaveBar>
     </section>
   );
 }
@@ -307,8 +323,8 @@ export function ImageField({ sb, prefix, value, onChange }: { sb: SB; prefix: "t
     } catch (e) { setMsg("Yüklenemedi: " + (e as Error).message); } finally { setBusy(false); }
   }
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line-strong p-3">
-      <div className="relative grid aspect-video w-40 shrink-0 place-items-center overflow-hidden rounded-lg bg-black/40 text-[0.65rem] text-muted">
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-white/20 p-3 sm:flex-row sm:items-center">
+      <div className="relative grid aspect-video w-full shrink-0 sm:w-40 place-items-center overflow-hidden rounded-lg bg-black/40 text-[0.65rem] text-muted">
         {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
         {value ? <img src={publicUrl(value)} alt="" className="size-full object-cover" /> : "Fotoğraf yok"}
         {busy && <span className="absolute inset-0 grid place-items-center bg-black/70 text-xs text-fg">Yükleniyor…</span>}
