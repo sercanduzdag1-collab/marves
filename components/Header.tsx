@@ -11,7 +11,7 @@ export function Header({ locale }: { locale: Locale }) {
   const links = [["predict", d.nav.predict], ["daily", d.nav.daily], ["play", d.nav.play], ["leaderboard", d.nav.board]] as const;
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0c0829]/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1236]/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href={`/${locale}`} className="flex items-center gap-2.5 text-doom" aria-label={d.brand}>
           <span className="display t-gold text-3xl tracking-[0.04em]">{d.brand}</span>
@@ -29,13 +29,13 @@ export function Header({ locale }: { locale: Locale }) {
       </div>
     </header>
       {/* Phones: an app-style tab bar at the bottom (outside the header, whose blur would trap it). */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-cyan/30 bg-[#0c0829]/92 shadow-[0_-10px_30px_-10px_rgb(123_60_255/0.6)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-gold/30 bg-[#0a1236]/92 shadow-[0_-10px_30px_-10px_rgb(230_36_41/0.5)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
         {([["", locale === "tr" ? "Ana" : "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], ["predict", d.nav.predict, "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3"], ["daily", d.nav.daily, "M4 7h16M4 7v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M4 7l1-3h14l1 3M9 12h6M9 16h4"], ["play", d.nav.play, "M7 5v14l12-7z"], ["leaderboard", d.nav.board, "M5 20V10m7 10V4m7 16v-7"]] as const).map(([slug, label, icon]) => {
           const href = slug ? `/${locale}/${slug}` : `/${locale}`;
           const on = slug ? path.startsWith(href) : path === href;
           return (
             <Link key={slug || "home"} href={href} className={`relative flex flex-col items-center gap-1 py-2.5 text-[0.6rem] font-extrabold uppercase tracking-[0.08em] active:scale-95 ${on ? "text-gold" : "text-soft"}`}>
-              {on && <span className="absolute inset-x-5 top-0 h-[3px] bg-cyan shadow-[0_0_12px_var(--cyan)]" />}
+              {on && <span className="absolute inset-x-5 top-0 h-[3px] bg-gold shadow-[0_0_12px_var(--gold)]" />}
               <svg viewBox="0 0 24 24" className="size-6" fill={slug === "play" && on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
               {label}
             </Link>

@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
  * letter over a red line that draws itself, then the whole curtain lifts to reveal the site.
  */
 const PANELS = [
-  { area: "1 / 1 / 2 / 3", bg: "linear-gradient(150deg,#c45bff,#7b3cff 50%,#3a14b8)", dots: "rgba(255,255,255,.12)", word: "TAHMİN", color: "#ffd21f", r: -1.5 },
-  { area: "1 / 3 / 3 / 4", bg: "linear-gradient(150deg,#ffe066,#ffb000 50%,#ff6a00)", dots: "rgba(0,0,0,.12)", word: "?", color: "#2a1300", r: 1.5 },
-  { area: "2 / 1 / 3 / 2", bg: "linear-gradient(150deg,#4cf0ff,#2f7bff 50%,#1b2f9e)", dots: "rgba(255,255,255,.14)", word: "18.12", color: "#fff", r: 1 },
-  { area: "2 / 2 / 3 / 3", bg: "linear-gradient(150deg,#ff6b80,#ff2e4d 50%,#a50d2a)", dots: "rgba(255,255,255,.12)", word: "KİM?", color: "#fff", r: -1 },
+  { area: "1 / 1 / 2 / 3", bg: "linear-gradient(150deg,#ff5a4e,#e62429 50%,#9e0f16)", dots: "rgba(255,255,255,.12)", word: "TAHMİN", color: "#ffd21f", r: -1.5 },
+  { area: "1 / 3 / 3 / 4", bg: "linear-gradient(150deg,#fff04a,#ffcc00 50%,#ff9900)", dots: "rgba(0,0,0,.12)", word: "?", color: "#2a1300", r: 1.5 },
+  { area: "2 / 1 / 3 / 2", bg: "linear-gradient(150deg,#4fb4ff,#1565d8 50%,#0b2f8a)", dots: "rgba(255,255,255,.14)", word: "18.12", color: "#fff", r: 1 },
+  { area: "2 / 2 / 3 / 3", bg: "linear-gradient(150deg,#14214f,#0a1236 50%,#060b26)", dots: "rgba(255,255,255,.12)", word: "KİM?", color: "#fff", r: -1 },
 ];
 
 export function Intro({ name, tagline, skip }: { name: string; tagline: string; skip: string }) {
@@ -29,7 +29,7 @@ export function Intro({ name, tagline, skip }: { name: string; tagline: string; 
   if (!show) return null;
   const end = () => { setLeaving(true); setTimeout(() => setShow(false), 650); };
   return (
-    <div className={`fixed inset-0 z-[100] cursor-pointer overflow-hidden bg-[#0a0720] ${leaving ? "op-lift" : ""}`} onClick={end} aria-hidden>
+    <div className={`fixed inset-0 z-[100] cursor-pointer overflow-hidden bg-[#0a1236] ${leaving ? "op-lift" : ""}`} onClick={end} aria-hidden>
       {/* The comic page: panels slam in, then the camera dives in. */}
       <div className="op-dive absolute inset-0 grid place-items-center p-5 sm:p-10">
         <div className="grid h-[min(78vh,640px)] w-[min(92vw,980px)] grid-cols-3 grid-rows-2 gap-3 sm:gap-4">
@@ -43,12 +43,12 @@ export function Intro({ name, tagline, skip }: { name: string; tagline: string; 
         </div>
       </div>
       {/* The name, letter by letter, over a red line. */}
-      <div className="op-title absolute inset-0 grid place-items-center bg-[radial-gradient(60%_50%_at_50%_50%,#3a1a8a_0%,#0a0720_70%)]">
+      <div className="op-title absolute inset-0 grid place-items-center bg-[radial-gradient(60%_50%_at_50%_50%,#7a0f16_0%,#0a1236_70%)]">
         <div className="text-center">
           <p className="display t-gold flex justify-center text-[clamp(4.5rem,18vw,13rem)] leading-none">
             {[...name].map((ch, i) => <span key={i} className="op-letter inline-block" style={{ animationDelay: `${1.45 + i * 0.06}s` }}>{ch}</span>)}
           </p>
-          <span className="op-line mx-auto mt-4 block h-1.5 w-[72%] bg-[#33e1ff] shadow-[0_0_24px_#33e1ff]" />
+          <span className="op-line mx-auto mt-4 block h-1.5 w-[72%] bg-[#e62429] shadow-[0_0_24px_#e62429]" />
           <p className="op-fade eyebrow mt-5 text-white/70">{tagline}</p>
         </div>
       </div>
