@@ -1,61 +1,66 @@
-// Prediction questions for Avengers: Doomsday. These are starting drafts: every question and option can be edited,
-// added or removed in the panel before predictions open. Options are [id, TR, EN].
+// Prediction questions for Avengers: Doomsday (18 Dec 2026), revised on 30 Nov 2026 after the final trailer (23 Nov),
+// the official cast list, the PG-13 rating and the leaks then circulating. Each question is one the film itself
+// will settle, and none is answered by the trailers (Thor already swings Stormbreaker and Steve Rogers already
+// lifts Mjolnir in them, so those questions went). Every question and option can still be edited in the panel.
+// Options are [id, TR, EN].
 export const PREDICTIONS = [
   ["Latveria cadıları sizce kim?", "Who do you think the witches of Latveria are?", [
-    ["a", "Wanda Maximoff'un bir yansıması", "An echo of Wanda Maximoff"],
-    ["b", "Agatha Harkness ve meclisi", "Agatha Harkness and her coven"],
-    ["c", "Doom'a hizmet eden yeni büyücüler", "New sorceresses serving Doom"],
-    ["d", "Doom'un annesiyle bağlantılı bir tarikat", "A cult tied to Doom's mother"],
+    ["a", "Wanda Maximoff'a (Scarlet Witch) bağlılar", "They are tied to Wanda Maximoff (Scarlet Witch)"],
+    ["b", "Agatha Harkness'la bağlantılılar", "They are linked to Agatha Harkness"],
+    ["c", "Doom'un annesi Cynthia von Doom'la bağlantılılar", "They are linked to Doom's mother, Cynthia von Doom"],
+    ["d", "Doom'un kendi büyücüleri, bilinen bir karakterle bağları yok", "Doom's own sorceresses, tied to no known character"],
   ]],
-  ["Doctor Doom'un Tony Stark ile bir bağlantısı açıklanacak mı?", "Will the film reveal a link between Doctor Doom and Tony Stark?", [
-    ["a", "Evet, Doom Tony'nin bir varyantı", "Yes, Doom is a variant of Tony"],
-    ["b", "Doom maskesinin ardında Tony'yi taklit ediyor", "Doom is imitating Tony behind the mask"],
-    ["c", "Hiçbir bağlantı kurulmayacak", "No link at all"],
-    ["d", "Film bunu açık uçlu bırakacak", "The film leaves it open"],
+  ["Doom'un maskesinin ardındaki yüz kimin?", "Whose face is behind Doom's mask?", [
+    ["a", "Açıkça bir Tony Stark varyantı", "Clearly a variant of Tony Stark"],
+    ["b", "Tony'den bağımsız, Victor von Doom", "Victor von Doom, with no link to Tony"],
+    ["c", "Yüzü görünür ama bağlantı belirsiz bırakılır", "His face is shown, but the link is left open"],
+    ["d", "Maskesi hiç çıkmaz", "The mask never comes off"],
   ]],
-  ["Filmin sonunda Doom'u kim durduracak?", "Who will stop Doom at the end of the film?", [
-    ["a", "Avengers", "The Avengers"],
-    ["b", "Fantastic Four", "The Fantastic Four"],
-    ["c", "X-Men", "The X-Men"],
-    ["d", "Kimse; Doom kazanacak", "Nobody: Doom wins"],
+  ["Doom'u kahramanlara karşı savaşa iten asıl sebep ne?", "What really drives Doom against the heroes?", [
+    ["a", "Çocuğunun ölümünden onları sorumlu tutuyor", "He blames them for his child's death"],
+    ["b", "Evrenlerin çarpışmasını durdurmak için kendi düzenini kurmak", "Ending the collisions between universes with an order of his own"],
+    ["c", "Reed Richards ve Fantastic Four'la eski bir hesap", "An old score with Reed Richards and the Fantastic Four"],
+    ["d", "Sadece güç: çoklu evrene hükmetmek", "Power alone: ruling the multiverse"],
   ]],
-  ["Filmde ölecek ilk büyük kahraman kim olacak?", "Who will be the first major hero to die?", [
-    ["a", "Thor", "Thor"],
-    ["b", "Sam Wilson (Captain America)", "Sam Wilson (Captain America)"],
-    ["c", "Reed Richards", "Reed Richards"],
-    ["d", "Charles Xavier", "Charles Xavier"],
-    ["e", "Loki", "Loki"],
-    ["f", "Kimse ölmeyecek", "Nobody dies"],
+  ["Filmde ölen ilk büyük kahraman kim olacak?", "Who will be the first major hero to die?", [
+    ["a", "Loki", "Loki"],
+    ["b", "Bucky Barnes", "Bucky Barnes"],
+    ["c", "Thor", "Thor"],
+    ["d", "Steve Rogers", "Steve Rogers"],
+    ["e", "Charles Xavier", "Charles Xavier"],
+    ["f", "Kimse kalıcı olarak ölmeyecek", "Nobody dies for good"],
   ]],
-  ["Steve Rogers filmde ne kadar yer alacak?", "How big will Steve Rogers's part be?", [
-    ["a", "Hiç görünmeyecek", "He won't appear"],
-    ["b", "Kısa bir sahne", "A short scene"],
-    ["c", "Önemli bir yan rol", "A major supporting part"],
-    ["d", "Hikâyenin merkezinde", "At the centre of the story"],
+  ["Filmde hangi Spider-Man görünecek?", "Which Spider-Man will appear in the film?", [
+    ["a", "Tom Holland", "Tom Holland"],
+    ["b", "Tobey Maguire", "Tobey Maguire"],
+    ["c", "Andrew Garfield", "Andrew Garfield"],
+    ["d", "Birden fazlası", "More than one"],
+    ["e", "Hiçbiri", "None"],
   ]],
-  ["Tom Holland'ın Spider-Man'i Doomsday'de görünecek mi?", "Will Tom Holland's Spider-Man appear in Doomsday?", [
+  ["Hugh Jackman'ın Wolverine'i filmde olacak mı?", "Will Hugh Jackman's Wolverine be in the film?", [
     ["a", "Evet, filmin içinde", "Yes, in the film itself"],
     ["b", "Sadece jenerik sonrası sahnede", "Only in a credits scene"],
     ["c", "Hayır", "No"],
   ]],
-  ["Avengers ve X-Men karşılaştığında ilk kavga kimin arasında olacak?", "When the Avengers meet the X-Men, who fights first?", [
-    ["a", "Thor ve Magneto", "Thor and Magneto"],
-    ["b", "Sam Wilson ve Cyclops", "Sam Wilson and Cyclops"],
-    ["c", "Bucky ve Mystique", "Bucky and Mystique"],
-    ["d", "Kavga olmayacak, hemen birleşecekler", "No fight: they team up at once"],
-  ]],
-  ["Hangi karakter Doom'un tarafına geçecek?", "Which character will side with Doom?", [
-    ["a", "Loki", "Loki"],
-    ["b", "Namor", "Namor"],
+  ["Hangi karakter Doom'un tarafında savaşacak?", "Which character will fight on Doom's side?", [
+    ["a", "Namor", "Namor"],
+    ["b", "Loki", "Loki"],
     ["c", "Magneto", "Magneto"],
-    ["d", "Yelena Belova", "Yelena Belova"],
-    ["e", "Kimse", "Nobody"],
+    ["d", "Scarlet Witch", "Scarlet Witch"],
+    ["e", "Hulk", "Hulk"],
+    ["f", "Hiçbir büyük kahraman", "No major hero"],
   ]],
-  ["Thor filmde hangi silahı kullanacak?", "Which weapon will Thor use?", [
-    ["a", "Mjolnir", "Mjolnir"],
-    ["b", "Stormbreaker", "Stormbreaker"],
-    ["c", "İkisini birden", "Both"],
-    ["d", "Yeni bir silah", "A new weapon"],
+  ["Steve Rogers filmin sonunda nerede olacak?", "Where will Steve Rogers be at the end of the film?", [
+    ["a", "Avengers'ın yanında, savaşmaya devam ediyor", "With the Avengers, still fighting"],
+    ["b", "Ölmüş olacak", "He will be dead"],
+    ["c", "Başka bir evrende, ailesinin yanında", "In another universe, with his family"],
+    ["d", "Kayıp ya da Doom'un esiri", "Lost, or Doom's prisoner"],
+  ]],
+  ["Final savaşı nerede geçecek?", "Where will the final battle take place?", [
+    ["a", "Latveria'da", "In Latveria"],
+    ["b", "New York'ta", "In New York"],
+    ["c", "Fantastic Four'un Dünyası'nda (Earth-828)", "On the Fantastic Four's Earth (Earth-828)"],
+    ["d", "Evrenler çarpışırken, iki Dünya arasında", "Between two Earths, as the universes collide"],
   ]],
   ["Filmde kaç jenerik sonrası sahne olacak?", "How many credits scenes will the film have?", [
     ["a", "Hiç", "None"],
@@ -63,16 +68,16 @@ export const PREDICTIONS = [
     ["c", "2", "2"],
     ["d", "3 veya daha fazla", "3 or more"],
   ]],
-  ["Filmin süresi ne kadar olacak?", "How long will the film run?", [
-    ["a", "2 saat 30 dakikadan kısa", "Under 2h 30m"],
-    ["b", "2 sa 30 dk – 2 sa 45 dk", "2h 30m – 2h 45m"],
-    ["c", "2 sa 45 dk – 3 saat", "2h 45m – 3h"],
-    ["d", "3 saatten uzun", "Over 3 hours"],
+  ["Filmin resmi süresi ne kadar olacak? (jenerik dahil)", "What will the film's official runtime be? (credits included)", [
+    ["a", "2 saat 20 dakikadan kısa", "Under 2h 20m"],
+    ["b", "2 sa 20 dk – 2 sa 35 dk", "2h 20m – 2h 35m"],
+    ["c", "2 sa 35 dk – 2 sa 50 dk", "2h 35m – 2h 50m"],
+    ["d", "2 saat 50 dakikadan uzun", "Over 2h 50m"],
   ]],
   ["Film nasıl bitecek?", "How will the film end?", [
-    ["a", "Kahramanlar kazanacak", "The heroes win"],
-    ["b", "Doom kazanacak, Secret Wars'a bağlanacak", "Doom wins, setting up Secret Wars"],
-    ["c", "Çoklu evren çökecek", "The multiverse collapses"],
-    ["d", "Belirsiz bir uçurum sonu", "An open cliffhanger"],
+    ["a", "Kahramanlar Doom'u yenecek", "The heroes defeat Doom"],
+    ["b", "Doom kazanacak, çoklu evren yok olacak ve yeni bir dünya kurulacak", "Doom wins, the multiverse is destroyed and a new world is made"],
+    ["c", "Doom kazanacak ama çoklu evren ayakta kalacak", "Doom wins, but the multiverse survives"],
+    ["d", "Kazanan belli olmadan, açık uçlu bitecek", "It ends open, with no clear winner"],
   ]],
 ];
