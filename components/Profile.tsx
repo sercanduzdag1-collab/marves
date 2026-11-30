@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
+import { BADGES, TIERS, badgeText, tierName, tierOf, xpOf } from "@/lib/progress";
 
 /** The player's own card: bests, streak, the last two weeks, predictions, and the recovery code. */
 type P = {
@@ -40,16 +41,33 @@ export function Profile({ locale }: { locale: Locale }) {
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long" });
   return (
     <div className="mx-auto max-w-3xl pt-8 pb-10 sm:pt-12">
-      {/* Header: the card itself. */}
-      <div className="plate tone-violet streaks relative overflow-hidden p-6 sm:p-8">
-        <p className="eyebrow relative text-[0.65rem] opacity-80">{d.title}</p>
-        <p className="display ink relative mt-2 text-[clamp(2.8rem,10vw,4.5rem)] text-white">{player.nick}</p>
-        {p && <p className="relative mt-1 text-sm opacity-80">{d.since(fmt(p.since))}</p>}
-        <div className="relative mt-5 flex flex-wrap gap-2">
-          {p && p.daily_streak > 0 && <span className="tone-gold px-3 py-1 text-xs font-extrabold uppercase [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🔥 {D.daily.streak(p.daily_streak)}</span>}
-          {p?.trivia_rank && <span className="bg-black/35 px-3 py-1 text-xs font-bold [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🏆 {d.rank(p.trivia_rank, p.trivia_players)}</span>}
-        </div>
-      </div>
+      {/* Header: the card itself, holographic like a rare card, with the player's rank. */}
+      {(() => {
+        const t = p ? tierOf(xpOf(p)) : null;
+        return (
+          <div className="plate tone-violet streaks foil holo relative overflow-hidden p-6 sm:p-8">
+            <div className="relative flex items-start justify-between gap-3">
+              <p className="eyebrow text-[0.65rem] opacity-80">{d.title}</p>
+              {t && <span className={`hex grid size-16 shrink-0 place-items-center text-center text-[0.6rem] font-black uppercase leading-tight ${t.tier.tone}`}>{tierName(t.tier, locale)}</span>}
+            </div>
+            <p className="display ink relative -mt-4 text-[clamp(2.8rem,10vw,4.5rem)] text-white">{player.nick}</p>
+            {p && <p className="relative mt-1 text-sm opacity-80">{d.since(fmt(p.since))}</p>}
+            <div className="relative mt-5 flex flex-wrap gap-2">
+              {p && p.daily_streak > 0 && <span className="tone-gold px-3 py-1 text-xs font-extrabold uppercase [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🔥 {D.daily.streak(p.daily_streak)}</span>}
+              {p?.trivia_rank && <span className="bg-black/35 px-3 py-1 text-xs font-bold [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🏆 {d.rank(p.trivia_rank, p.trivia_players)}</span>}
+            </div>
+            {t && (
+              <div className="relative mt-5">
+                <div className="flex items-center justify-between text-[0.65rem] font-extrabold uppercase tracking-wider">
+                  <span>{xpOf(p!)} {d.xp}</span>
+                  <span className="opacity-85">{t.next ? d.toNext(t.toNext, tierName(t.next, locale)) : d.top}</span>
+                </div>
+                <div className="mt-1.5 h-3 bg-black/45 [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]"><div className="h-full bg-[linear-gradient(90deg,#fff27a,#ffd100,#ff9000)] transition-[width] duration-700" style={{ width: `${Math.max(4, Math.round(t.pct * 100))}%` }} /></div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {failed && <p className="plate mt-6 p-5 text-sm text-soft">{d.soon}</p>}
       {p && (
@@ -71,6 +89,48 @@ export function Profile({ locale }: { locale: Locale }) {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* The road of ranks, like a trophy road: where the player is and what comes next. */}
+          <div className="plate mt-6 p-5">
+            <p className="eyebrow text-[0.62rem] text-soft">{d.road}</p>
+            <ol className="mt-4 flex items-start justify-between gap-0.5 overflow-x-auto pb-1">
+              {TIERS.map((x, i) => {
+                const at = tierOf(xpOf(p)).i;
+                return (
+                  <li key={x.en} className="flex shrink-0 items-center gap-1">
+                    {i > 0 && <span className={`h-1 w-2 -skew-x-[20deg] sm:w-8 ${i <= at ? "bg-gold" : "bg-white/10"}`} />}
+                    <span className="flex flex-col items-center gap-1">
+                      <span className={`hex grid size-10 place-items-center text-sm font-black sm:size-12 ${i <= at ? x.tone : "bg-white/5 text-muted"} ${i === at ? "pop drop-shadow-[0_0_12px_rgb(255_209_0/0.7)]" : ""}`}>{i + 1}</span>
+                      <span className={`text-[0.55rem] font-bold uppercase sm:text-[0.6rem] ${i === at ? "text-gold" : "text-muted"}`}>{tierName(x, locale)}</span>
+                      <span className="text-[0.55rem] text-muted">{x.at}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          {/* Badges to collect: earned ones lit, the rest shown as goals. */}
+          <div className="plate mt-6 p-5">
+            <div className="flex items-baseline justify-between">
+              <p className="eyebrow text-[0.62rem] text-soft">{d.badges}</p>
+              <p className="display t-gold text-2xl">{BADGES.filter((b) => b.ok(p)).length}/{BADGES.length}</p>
+            </div>
+            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              {BADGES.map((b) => {
+                const ok = b.ok(p), [name, how] = badgeText(b, locale);
+                return (
+                  <li key={b.id} className={`flex items-center gap-2.5 p-2.5 [clip-path:polygon(8px_0,100%_0,100%_calc(100%-8px),calc(100%-8px)_100%,0_100%,0_8px)] sm:flex-col sm:text-center ${ok ? "tone-gold foil" : "bg-white/5"}`}>
+                    <span className={`hex grid size-11 shrink-0 place-items-center text-xl ${ok ? "bg-black/80" : "bg-black/40 grayscale opacity-40"}`}>{b.icon}</span>
+                    <span className="min-w-0">
+                      <span className={`block text-xs font-extrabold leading-tight ${ok ? "" : "text-soft"}`}>{name}</span>
+                      <span className={`block text-[0.62rem] leading-tight ${ok ? "opacity-75" : "text-muted"}`}>{how}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </>
       )}

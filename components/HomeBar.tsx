@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
+import { tierName, tierOf, xpOf, type Stats } from "@/lib/progress";
 
 /** The player's card at the top of the lobby, like a game's profile strip: who is playing, streak, record, rank. */
-type P = { daily_streak: number; trivia_best: number | null; trivia_rank: number | null };
+type P = Stats & { daily_streak: number; trivia_best: number | null; trivia_rank: number | null };
 export function HomeBar({ locale }: { locale: Locale }) {
   const D = DICT[locale];
   const { player, ready, ask } = usePlayer();
@@ -24,7 +25,12 @@ export function HomeBar({ locale }: { locale: Locale }) {
       <span className="hex tone-gold grid size-12 shrink-0 place-items-center text-xl font-black">{[...player.nick][0]?.toLocaleUpperCase(locale)}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-bold">{player.nick}</span>
-        <span className="block text-xs text-muted">{D.profile.title} ▸</span>
+        {p ? (() => { const t = tierOf(xpOf(p)); return (
+          <>
+            <span className="block text-[0.65rem] font-extrabold uppercase tracking-wider text-gold">{tierName(t.tier, locale)} ▸</span>
+            <span className="mt-1 block h-1.5 max-w-[7rem] bg-black/50"><span className="block h-full bg-gold" style={{ width: `${Math.max(5, Math.round(t.pct * 100))}%` }} /></span>
+          </>
+        ); })() : <span className="block text-xs text-muted">{D.profile.title} ▸</span>}
       </span>
       <span className="grid grid-cols-3 gap-1">
         {stats.map((v, i) => (

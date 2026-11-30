@@ -227,3 +227,12 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .foil::after, .btn-gold::after, .btn-comic::after, .foil-text, .cover, .stamp { animation: none; }
 }
+
+/* Holographic card: a rainbow foil that drifts over the player's card (Pokémon TCG Pocket's rare cards). */
+.holo::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .22;
+  background: linear-gradient(115deg, #ff3b6b, #ffd100, #3dffb0, #3d95ff, #b36bff, #ff3b6b) 0 0 / 300% 300%;
+  animation: holo 9s ease-in-out infinite alternate;
+}
+@keyframes holo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .holo::before { animation: none; } }
