@@ -17,7 +17,7 @@ export function MfaGate({ sb }: { sb: SB }) {
       if (verified) { setFactor(verified.id); setReady(true); return; }
       // Leftovers from an unfinished setup are removed, then a fresh code is made.
       for (const f of data?.all ?? []) if (f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
-      const { data: e, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `KEHANET panel ${Date.now()}` });
+      const { data: e, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `MARVES panel ${Date.now()}` });
       if (error || !e) { setError("Kurulum başlatılamadı: " + (error?.message ?? "")); setReady(true); return; }
       setFactor(e.id); setQr({ svg: e.totp.qr_code, secret: e.totp.secret }); setReady(true);
     })();
@@ -40,7 +40,7 @@ export function MfaGate({ sb }: { sb: SB }) {
           <img src={qr.svg} alt="Doğrulama uygulaması için kare kod" className="mx-auto size-52 rounded bg-white p-2" />
           <p className="text-center text-xs text-muted">Kareyi okutamazsan bu anahtarı elle gir: <code className="select-all break-all text-fg">{qr.secret}</code></p>
         </>
-      ) : <p className="text-sm text-soft">Doğrulama uygulamandaki KEHANET panel kodunu gir.</p>}
+      ) : <p className="text-sm text-soft">Doğrulama uygulamandaki MARVES panel kodunu gir (daha önce eklediysen adı KEHANET panel olabilir).</p>}
       <input className="field text-center font-mono text-2xl tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus />
       {error && <p className="text-sm text-ember">{error}</p>}
       <button className="btn btn-doom w-full" disabled={busy || code.length !== 6}>{busy ? "…" : "Doğrula"}</button>

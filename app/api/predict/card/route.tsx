@@ -42,7 +42,7 @@ export async function POST(req: Request) {
             <div style={{ display: "flex", flexDirection: "column", width: 430 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                 <div style={{ width: 34, height: 34, borderRadius: 34, border: "5px solid #000", background: "#ffd23f", display: "flex" }} />
-                <div style={{ display: "flex", fontFamily: "Display", fontSize: 44, letterSpacing: 5 }}>KEHANET</div>
+                <div style={{ display: "flex", fontFamily: "Display", fontSize: 44, letterSpacing: 5 }}>MARVES</div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", marginTop: 34, fontFamily: "Display", fontSize: 84, lineHeight: 0.95, color: "#ffd23f", textShadow: "5px 5px 0 #000" }}>
                 <span>{tr ? "BENİM" : "MY"}</span><span>DOOMSDAY</span><span>{tr ? "KEHANETLERİM" : "PROPHECIES"}</span>
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
           <div style={{ position: "absolute", top: 0, left: 0, width: 1080, height: 1920, display: "flex", backgroundImage: "radial-gradient(rgba(0,0,0,0.25) 3px, transparent 3.5px)", backgroundSize: "22px 22px" }} />
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             <div style={{ width: 44, height: 44, borderRadius: 44, border: "6px solid #000", background: "#ffd23f", display: "flex" }} />
-            <div style={{ display: "flex", fontFamily: "Display", fontSize: 56, letterSpacing: 6 }}>KEHANET</div>
+            <div style={{ display: "flex", fontFamily: "Display", fontSize: 56, letterSpacing: 6 }}>MARVES</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: 40, fontFamily: "Display", fontSize: 104, lineHeight: 0.95, color: "#ffd23f", textShadow: "6px 6px 0 #000" }}>
             <span>{tr ? "BENİM DOOMSDAY" : "MY DOOMSDAY"}</span><span>{tr ? "KEHANETLERİM" : "PROPHECIES"}</span>

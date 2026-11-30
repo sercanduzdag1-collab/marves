@@ -3,7 +3,7 @@ export type Locale = (typeof LOCALES)[number];
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 
 const tr = {
-  brand: "KEHANET",
+  brand: "MARVES",
   tagline: "Hayran yapımı tahmin ve bilgi oyunu",
   nav: { predict: "Tahmin", daily: "Günlük", play: "Oyun", board: "Sıralama" },
   hero: {
@@ -117,10 +117,10 @@ const tr = {
     answers: "doğru",
   },
   footer: {
-    disclaimer: "KEHANET resmi olmayan bir hayran projesidir; Marvel Studios, Disney ya da film yapımcılarıyla bağlantısı yoktur. Film ve karakter adları sahiplerinin ticari markalarıdır.",
+    disclaimer: "MARVES resmi olmayan bir hayran projesidir; Marvel Studios, Disney ya da film yapımcılarıyla bağlantısı yoktur. Film ve karakter adları sahiplerinin ticari markalarıdır.",
     privacy: "Kişisel veri toplanmaz: yalnızca seçtiğin takma ad ve skorların saklanır. Çerez yoktur.",
   },
-  share: { title: "Doomsday'e hazır mısın?", text: (s: number, n: number) => `KEHANET sonsuz modda ${n} soru bildim, ${s} puan. Sen geçebilir misin?` },
+  share: { title: "Doomsday'e hazır mısın?", text: (s: number, n: number) => `MARVES sonsuz modda ${n} soru bildim, ${s} puan. Sen geçebilir misin?` },
   daily: {
     eyebrow: "Günlük meydan okuma",
     title: "Günün 5 sorusu",
@@ -136,7 +136,7 @@ const tr = {
     rank: (r: number) => `Bugün ${r}.`,
     share: "Sonucu paylaş",
     copied: "Kopyalandı!",
-    shareText: (n: number, grid: string, c: number, s: number) => `KEHANET Gün #${n} ${grid} ${c}/5${s > 1 ? ` · 🔥${s}` : ""}`,
+    shareText: (n: number, grid: string, c: number, s: number) => `MARVES Gün #${n} ${grid} ${c}/5${s > 1 ? ` · 🔥${s}` : ""}`,
     board: "Bugünün sıralaması",
     empty: "Bugün henüz kimse oynamadı. İlk sen ol.",
     question: "Soru",
@@ -162,7 +162,7 @@ const tr = {
 };
 
 const en: typeof tr = {
-  brand: "KEHANET",
+  brand: "MARVES",
   tagline: "A fan-made prediction and trivia game",
   nav: { predict: "Predict", daily: "Daily", play: "Play", board: "Leaderboard" },
   hero: {
@@ -276,10 +276,10 @@ const en: typeof tr = {
     answers: "right",
   },
   footer: {
-    disclaimer: "KEHANET is an unofficial fan project, not affiliated with Marvel Studios, Disney or the film's makers. Film and character names are trademarks of their owners.",
+    disclaimer: "MARVES is an unofficial fan project, not affiliated with Marvel Studios, Disney or the film's makers. Film and character names are trademarks of their owners.",
     privacy: "No personal data is collected: only the nickname you choose and your scores are kept. No cookies.",
   },
-  share: { title: "Ready for Doomsday?", text: (s: number, n: number) => `I got ${n} right in KEHANET endless mode: ${s} points. Can you beat it?` },
+  share: { title: "Ready for Doomsday?", text: (s: number, n: number) => `I got ${n} right in MARVES endless mode: ${s} points. Can you beat it?` },
   daily: {
     eyebrow: "Daily challenge",
     title: "Today's 5 questions",
@@ -295,7 +295,7 @@ const en: typeof tr = {
     rank: (r: number) => `#${r} today`,
     share: "Share result",
     copied: "Copied!",
-    shareText: (n: number, grid: string, c: number, s: number) => `KEHANET Day #${n} ${grid} ${c}/5${s > 1 ? ` · 🔥${s}` : ""}`,
+    shareText: (n: number, grid: string, c: number, s: number) => `MARVES Day #${n} ${grid} ${c}/5${s > 1 ? ` · 🔥${s}` : ""}`,
     board: "Today's leaderboard",
     empty: "Nobody has played today yet. Be the first.",
     question: "Question",

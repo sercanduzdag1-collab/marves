@@ -165,7 +165,7 @@ function ShareCard({ locale }: { locale: Locale }) {
       const res = await fetch("/api/predict/card", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...player, l: locale, f }) });
       if (!res.ok) throw new Error();
       const blob = await res.blob();
-      const file = new File([blob], `kehanet-${f === "x" ? "x" : "hikaye"}.png`, { type: "image/png" });
+      const file = new File([blob], `marves-${f === "x" ? "x" : "hikaye"}.png`, { type: "image/png" });
       const url = `${location.origin}/${locale}/predict`;
       const text = d.post;
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: d.title, ...(f === "x" ? { text: `${text} ${url}` } : {}) }); return; }

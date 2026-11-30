@@ -18,15 +18,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const d = DICT[locale];
-  const title = locale === "tr" ? "KEHANET · Doomsday tahmin ve bilgi oyunu" : "KEHANET · The Doomsday prediction and trivia game";
+  const title = locale === "tr" ? "MARVES · Doomsday tahmin ve bilgi oyunu" : "MARVES · The Doomsday prediction and trivia game";
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: title, template: "%s · KEHANET" },
+    title: { default: title, template: "%s · MARVES" },
     description: d.hero.lead,
     alternates: { languages: { tr: "/tr", en: "/en" } },
-    openGraph: { title, description: d.hero.lead, siteName: "KEHANET", locale: locale === "tr" ? "tr_TR" : "en_US", type: "website" },
+    openGraph: { title, description: d.hero.lead, siteName: "MARVES", locale: locale === "tr" ? "tr_TR" : "en_US", type: "website" },
     twitter: { card: "summary_large_image" },
-    appleWebApp: { capable: true, title: "KEHANET", statusBarStyle: "black-translucent" },
+    appleWebApp: { capable: true, title: "MARVES", statusBarStyle: "black-translucent" },
   };
 }
 

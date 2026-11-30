@@ -30,7 +30,7 @@ export async function GET(req: Request) {
         {ring(980, 0.18, true)}{ring(820, 0.35)}{ring(640, 0.22, true)}{ring(470, 0.5)}
         <div style={{ display: "flex", marginTop: 120, alignItems: "center", gap: 22 }}>
           <div style={{ display: "flex", width: 46, height: 46, borderRadius: 46, border: `4px solid ${G}`, alignItems: "center", justifyContent: "center" }}><div style={{ display: "flex", width: 14, height: 14, borderRadius: 14, background: G }} /></div>
-          <div style={{ display: "flex", fontFamily: "Display", fontSize: 64, letterSpacing: 8 }}>KEHANET</div>
+          <div style={{ display: "flex", fontFamily: "Display", fontSize: 64, letterSpacing: 8 }}>MARVES</div>
         </div>
         <div style={{ display: "flex", marginTop: 18, fontSize: 28, letterSpacing: 10, color: G }}>{tr ? "SONSUZ MOD" : "ENDLESS MODE"}</div>
         <div style={{ display: "flex", position: "absolute", top: 560, width: 1080, flexDirection: "column", alignItems: "center" }}>

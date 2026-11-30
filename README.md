@@ -1,4 +1,4 @@
-# KEHANET
+# MARVES
 
 Resmi olmayan, hayran yapımı bir Avengers: Doomsday tahmin ve bilgi oyunu. Türkçe ve İngilizce.
 

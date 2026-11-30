@@ -241,7 +241,7 @@ function ShareButton({ run, locale, score, answered }: { run: string; locale: Lo
     setBusy(true);
     try {
       const blob = await (await fetch(url)).blob();
-      const file = new File([blob], `kehanet-${score}.png`, { type: "image/png" });
+      const file = new File([blob], `marves-${score}.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: d.share.title, text: d.share.text(score, answered) }); return; }
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch { /* the person closed the share sheet */ } finally { setBusy(false); }
