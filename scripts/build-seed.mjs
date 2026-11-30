@@ -1,6 +1,6 @@
 // Writes, from the question files in content/:
 //   supabase/migrations/0002_seed.sql            (fresh installs: the questions)
-//   supabase/migrations/0005_question_quality.sql (existing installs: categories, facts and the revised set)
+//   supabase/migrations/0005_question_quality.sql (existing installs, only with the argument below)
 // Run: node scripts/build-seed.mjs [path to the previous trivia.mjs, to match revised questions]
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -51,5 +51,6 @@ for (const t of TRIVIA) {
   up.push(`  if not found then insert into private.trivia (diff, q_tr, q_en, opts_tr, opts_en, answer, category, fact_tr, fact_en) values (${r.d}, ${q(r.tr)}, ${q(r.en)}, ${r.otr}, ${r.oen}, 0, ${q(r.c)}, ${q(r.ftr)}, ${q(r.fen)}); end if;`);
 }
 up.push("end $$;", "");
-writeFileSync(new URL("../supabase/migrations/0005_question_quality.sql", import.meta.url), up.join("\n"));
+// 0005 is rewritten only when the previous file is given: it was a one-off upgrade and is already applied.
+if (oldPath) writeFileSync(new URL("../supabase/migrations/0005_question_quality.sql", import.meta.url), up.join("\n"));
 console.log(`${TRIVIA.length} trivia (${previous.length} previous matched by text), ${PREDICTIONS.length} predictions`);
