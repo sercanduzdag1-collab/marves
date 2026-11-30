@@ -30,13 +30,9 @@ type Badge = { id: string; icon: string; tr: [string, string]; en: [string, stri
 export const BADGES: Badge[] = [
   { id: "day1", icon: "📅", tr: ["İlk görev", "Bir günlük seti bitir"], en: ["First mission", "Finish a daily set"], ok: (s) => s.daily_days >= 1 },
   { id: "day7", icon: "🗓️", tr: ["Müdavim", "7 gün günlük oyna"], en: ["Regular", "Play 7 daily sets"], ok: (s) => s.daily_days >= 7 },
-  { id: "day30", icon: "🏛️", tr: ["Bir ay nöbet", "30 gün günlük oyna"], en: ["A month on watch", "Play 30 daily sets"], ok: (s) => s.daily_days >= 30 },
   { id: "perfect1", icon: "⭐", tr: ["Kusursuz", "Bir günde 5/5"], en: ["Flawless", "5/5 in a day"], ok: (s) => s.daily_perfect >= 1 },
-  { id: "perfect5", icon: "🌟", tr: ["Beş yıldız", "5 kusursuz gün"], en: ["Five stars", "5 flawless days"], ok: (s) => s.daily_perfect >= 5 },
   { id: "run10", icon: "⚡", tr: ["Kıvılcım", "Sonsuz'da 10 doğru"], en: ["Spark", "10 right in Endless"], ok: (s) => (s.trivia_answered ?? 0) >= 10 },
   { id: "run25", icon: "🔥", tr: ["Alev", "Sonsuz'da 25 doğru"], en: ["Blaze", "25 right in Endless"], ok: (s) => (s.trivia_answered ?? 0) >= 25 },
-  { id: "run50", icon: "💥", tr: ["Durdurulamaz", "Sonsuz'da 50 doğru"], en: ["Unstoppable", "50 right in Endless"], ok: (s) => (s.trivia_answered ?? 0) >= 50 },
-  { id: "pick1", icon: "🔮", tr: ["İlk kehanet", "Bir tahmin yap"], en: ["First call", "Make a prediction"], ok: (s) => s.picks >= 1 },
   { id: "pickAll", icon: "👁️", tr: ["Tam kâhin", "Tüm soruları tahmin et"], en: ["Full seer", "Call every question"], ok: (s) => s.pred_total > 0 && s.picks >= s.pred_total },
 ];
 export const badgeText = (b: Badge, l: Locale) => (l === "tr" ? b.tr : b.en);

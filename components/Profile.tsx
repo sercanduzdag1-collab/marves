@@ -3,9 +3,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
-import { BADGES, TIERS, badgeText, tierName, tierOf, xpOf } from "@/lib/progress";
+import { BADGES, badgeText, tierName, tierOf, xpOf } from "@/lib/progress";
 
-/** The player's own card: bests, streak, the last two weeks, predictions, and the recovery code. */
+/** The player's own card: rank, record, streak, predictions, badges and the recovery code. */
 type P = {
   nickname: string; since: string; trivia_best: number | null; trivia_answered: number | null; trivia_rank: number | null; trivia_players: number;
   daily_streak: number; daily_days: number; daily_perfect: number; daily_recent: { day: string; correct: number | null }[]; picks: number; pred_total: number;
@@ -32,9 +32,9 @@ export function Profile({ locale }: { locale: Locale }) {
   );
 
   const stat = (label: string, value: string | number, sub?: string, tone = "t-gold") => (
-    <div className="plate p-4 sm:p-5">
-      <p className="eyebrow text-[0.62rem] text-soft">{label}</p>
-      <p className={`display mt-2 text-4xl sm:text-5xl ${tone}`}>{value}</p>
+    <div className="plate p-3 sm:p-5">
+      <p className="eyebrow text-[0.55rem] tracking-[0.15em] text-soft sm:text-[0.62rem]">{label}</p>
+      <p className={`display mt-2 text-3xl sm:text-5xl ${tone}`}>{value}</p>
       {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
     </div>
   );
@@ -53,7 +53,6 @@ export function Profile({ locale }: { locale: Locale }) {
             <p className="display ink relative -mt-4 text-[clamp(2.8rem,10vw,4.5rem)] text-white">{player.nick}</p>
             {p && <p className="relative mt-1 text-sm opacity-80">{d.since(fmt(p.since))}</p>}
             <div className="relative mt-5 flex flex-wrap gap-2">
-              {p && p.daily_streak > 0 && <span className="tone-gold px-3 py-1 text-xs font-extrabold uppercase [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🔥 {D.daily.streak(p.daily_streak)}</span>}
               {p?.trivia_rank && <span className="bg-black/35 px-3 py-1 text-xs font-bold [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🏆 {d.rank(p.trivia_rank, p.trivia_players)}</span>}
             </div>
             {t && (
@@ -72,43 +71,10 @@ export function Profile({ locale }: { locale: Locale }) {
       {failed && <p className="plate mt-6 p-5 text-sm text-soft">{d.soon}</p>}
       {p && (
         <>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {stat(d.best, p.trivia_best ?? "—", p.trivia_answered ? D.play.answered(p.trivia_answered) : d.none)}
-            {stat(d.streak, p.daily_streak, undefined, "t-cyan")}
-            {stat(d.days, p.daily_days, undefined, "t-cyan")}
-            {stat(d.perfect, p.daily_perfect)}
-            {stat(d.picks, `${p.picks}/${p.pred_total}`, undefined, "t-pink")}
-          </div>
-          <div className="plate mt-6 p-5">
-            <p className="eyebrow text-[0.62rem] text-soft">{d.last}</p>
-            <div className="mt-4 grid grid-cols-7 gap-2 sm:grid-cols-14">
-              {p.daily_recent.map((x) => (
-                <div key={x.day} title={`${x.day}: ${x.correct ?? "—"}/5`} className="flex flex-col items-center gap-1">
-                  <span className={`hex grid size-9 place-items-center text-xs font-black ${x.correct == null ? "bg-white/10 text-muted" : x.correct === 5 ? "tone-gold" : x.correct >= 3 ? "tone-cyan" : "tone-red"}`}>{x.correct ?? ""}</span>
-                  <span className="text-[0.6rem] text-muted">{new Date(x.day).getDate()}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* The road of ranks, like a trophy road: where the player is and what comes next. */}
-          <div className="plate mt-6 p-5">
-            <p className="eyebrow text-[0.62rem] text-soft">{d.road}</p>
-            <ol className="mt-4 flex items-start justify-between gap-0.5 overflow-x-auto pb-1">
-              {TIERS.map((x, i) => {
-                const at = tierOf(xpOf(p)).i;
-                return (
-                  <li key={x.en} className="flex shrink-0 items-center gap-1">
-                    {i > 0 && <span className={`h-1 w-2 -skew-x-[20deg] sm:w-8 ${i <= at ? "bg-gold" : "bg-white/10"}`} />}
-                    <span className="flex flex-col items-center gap-1">
-                      <span className={`hex grid size-10 place-items-center text-sm font-black sm:size-12 ${i <= at ? x.tone : "bg-white/5 text-muted"} ${i === at ? "pop drop-shadow-[0_0_12px_rgb(255_209_0/0.7)]" : ""}`}>{i + 1}</span>
-                      <span className={`text-[0.55rem] font-bold uppercase sm:text-[0.6rem] ${i === at ? "text-gold" : "text-muted"}`}>{tierName(x, locale)}</span>
-                      <span className="text-[0.55rem] text-muted">{x.at}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            {stat(D.home.stat[1], p.trivia_best ?? "—")}
+            {stat(D.home.stat[0], p.daily_streak, undefined, "t-cyan")}
+            {stat(D.nav.predict, `${p.picks}/${p.pred_total}`, undefined, "t-pink")}
           </div>
 
           {/* Badges to collect: earned ones lit, the rest shown as goals. */}
@@ -117,7 +83,7 @@ export function Profile({ locale }: { locale: Locale }) {
               <p className="eyebrow text-[0.62rem] text-soft">{d.badges}</p>
               <p className="display t-gold text-2xl">{BADGES.filter((b) => b.ok(p)).length}/{BADGES.length}</p>
             </div>
-            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {BADGES.map((b) => {
                 const ok = b.ok(p), [name, how] = badgeText(b, locale);
                 return (

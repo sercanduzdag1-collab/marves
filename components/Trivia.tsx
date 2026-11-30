@@ -3,10 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
 import { mediaUrl } from "@/lib/media";
-import { catLabel } from "@/lib/categories";
-import { Burst } from "./Burst";
 
-const POWS = ["POW!", "BAM!", "ZAP!", "WHAM!", "BOOM!"];
 
 /**
  * Endless mode, played against the server: it chooses each question, shuffles its options, keeps the answer,
@@ -15,7 +12,6 @@ const POWS = ["POW!", "BAM!", "ZAP!", "WHAM!", "BOOM!"];
 const TIME = 15;
 type Q = { n: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[]; img?: string | null; cat?: string | null; combo?: number };
 type Answer = { correct: boolean; gained: number; score: number; right: number; next: Q | null; done: boolean; rank: number | null; combo?: number; fact_tr?: string | null; fact_en?: string | null };
-type Top = { nickname: string; score: number; answered: number }[];
 const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch {} };
 
 export function Trivia({ locale }: { locale: Locale }) {
@@ -34,12 +30,9 @@ export function Trivia({ locale }: { locale: Locale }) {
   const [fiftyUsed, setFiftyUsed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [end, setEnd] = useState<{ timeUp: boolean; rank: number | null; all: boolean; rightText: string | null; fact?: string | null } | null>(null);
-  const [top, setTop] = useState<Top>([]);
   const [error, setError] = useState("");
   const timer = useRef(0);
 
-  const loadTop = useCallback(() => { fetch("/api/trivia/top").then((r) => (r.ok ? r.json() : [])).then((t) => setTop(Array.isArray(t) ? t : [])).catch(() => {}); }, []);
-  useEffect(() => { loadTop(); }, [loadTop]);
   // The result opens at the top, so the cover is seen whole.
   useEffect(() => { if (phase === "end") window.scrollTo({ top: 0 }); }, [phase]);
 
@@ -65,18 +58,18 @@ export function Trivia({ locale }: { locale: Locale }) {
       if (r.correct) {
         buzz(12); setScore(r.score); setGain({ v: r.gained, k: q.n });
         await new Promise((res) => setTimeout(res, 420));
-        if (r.done) { setEnd({ timeUp: false, rank: r.rank, all: true, rightText: null }); setPhase("end"); loadTop(); }
+        if (r.done) { setEnd({ timeUp: false, rank: r.rank, all: true, rightText: null }); setPhase("end") }
         else { setQ(r.next); setPicked(null); setRight(null); setRemoved([]); setLeft(TIME); }
       } else {
         buzz([70, 50, 70]);
         const opts = locale === "tr" ? q.opts_tr : q.opts_en;
         await new Promise((res) => setTimeout(res, 1300));
-        setEnd({ timeUp: choice === null, rank: r.rank, all: false, rightText: opts[r.right] ?? null, fact: locale === "tr" ? r.fact_tr : r.fact_en }); setPhase("end"); loadTop();
+        setEnd({ timeUp: choice === null, rank: r.rank, all: false, rightText: opts[r.right] ?? null, fact: locale === "tr" ? r.fact_tr : r.fact_en }); setPhase("end");
       }
     } catch {
       setError(d.lost); setEnd({ timeUp: false, rank: null, all: false, rightText: null }); setPhase("end");
     } finally { setBusy(false); }
-  }, [run, q, busy, phase, locale, d.lost, loadTop]);
+  }, [run, q, busy, phase, locale, d.lost]);
 
   const fifty = useCallback(async () => {
     if (!run || !q || fiftyUsed || busy) return;
@@ -101,27 +94,6 @@ export function Trivia({ locale }: { locale: Locale }) {
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   }, [phase, removed, answer, start, player]);
 
-  const board = (
-    <div className="plate mt-10 p-5 text-left sm:p-6">
-      <p className="eyebrow mb-4 text-muted">{D.board.title}</p>
-      {top.length === 0 ? <p className="text-sm text-muted">{D.board.empty}</p> : (
-        <ol className="divide-y divide-line">
-          {top.slice(0, 10).map((r, i) => {
-            const me = player && r.nickname.toLocaleLowerCase(locale) === player.nick.toLocaleLowerCase(locale);
-            return (
-              <li key={r.nickname} className={`flex items-center gap-3 py-2.5 text-sm ${me ? "text-doom" : ""}`}>
-                <span className={`display tabular w-7 text-xl ${i < 3 ? "text-gold" : "text-muted"}`}>{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate font-semibold">{r.nickname}</span>
-                <span className="tabular text-xs text-muted">{r.answered} {D.board.answers}</span>
-                <span className="tabular w-16 text-right font-bold">{r.score}</span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </div>
-  );
-
   if (phase === "intro" || phase === "loading") return (
     <div className="mx-auto max-w-2xl pt-12 pb-10 text-center">
       <p className="eyebrow text-doom">{d.eyebrow}</p>
@@ -134,7 +106,6 @@ export function Trivia({ locale }: { locale: Locale }) {
         <button type="button" className="btn btn-doom min-w-48" disabled={!ready || phase === "loading"} onClick={start}>{phase === "loading" ? "…" : player ? d.start : D.nick.title}</button>
         {error && <p role="alert" className="text-sm text-ember">{error}</p>}
       </div>
-      {board}
     </div>
   );
 
@@ -165,7 +136,6 @@ export function Trivia({ locale }: { locale: Locale }) {
         <button type="button" className="btn btn-doom" onClick={start}>{d.again}</button>
         {score > 0 && run && <ShareButton run={run} locale={locale} score={score} answered={q ? q.n + (end.all ? 1 : 0) : 0} />}
       </div>
-      {board}
     </div>
   );
 
@@ -180,24 +150,16 @@ export function Trivia({ locale }: { locale: Locale }) {
           <p className="display tabular text-4xl">{String(q.n + 1).padStart(2, "0")}</p>
         </div>
         <div className="flex flex-col items-center gap-1.5">
-          <Chips q={q} locale={locale} labels={d.diff} />
+          <Chips q={q} labels={d.diff} />
           {q.combo && q.combo > 1 && <span key={q.combo} className="pop tone-violet px-3 py-1 text-xs font-black italic uppercase tracking-wider [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">{D.extra.combo} ×{q.combo.toLocaleString(locale)}</span>}
         </div>
         <div className="relative text-right">
           <p className="eyebrow text-muted">{d.score}</p>
           <p className="display tabular text-4xl">{score}</p>
           {gain && <span key={gain.k} className="float-up absolute -top-3 right-0 text-sm font-bold text-ok">+{gain.v}</span>}
-          {gain && <div key={`pow-${gain.k}`} className="pointer-events-none absolute -left-28 -top-6 z-20 animate-[pop_.5s_cubic-bezier(.2,.9,.3,1.3)_both,intro-out_.3s_ease_.9s_forwards]"><Burst text={POWS[gain.k % POWS.length]} className="size-28 -rotate-12" /></div>}
         </div>
       </div>
 
-      {(q.combo ?? 1) < 2 && (
-        <div className="mb-3 flex items-center gap-2" aria-hidden>
-          <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.18em] text-muted">{d.nextCombo}</span>
-          <span className="flex flex-1 gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 -skew-x-[20deg] transition-colors ${i < q.n % 5 ? "bg-gold" : "bg-white/10"}`} />)}</span>
-          <span className="text-[0.65rem] font-black italic text-gold">×{(Math.min(4, Math.floor(q.n / 5) + 1) * 0.25 + 1).toLocaleString(locale)}</span>
-        </div>
-      )}
       <div key={q.n} className={`plate slash rise relative overflow-hidden p-6 sm:p-8 ${picked !== null && right !== null && picked !== right ? "shake" : ""} ${late ? "border-ember/40" : "plate-glow"}`}>
         <div className="absolute inset-x-0 top-0 h-1 bg-white/5">
           <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-ember" : "bg-doom"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
@@ -249,14 +211,8 @@ function ShareButton({ run, locale, score, answered }: { run: string; locale: Lo
   return <button type="button" className="btn btn-ghost" onClick={share} disabled={busy}>{busy ? "…" : d.play.share}</button>;
 }
 
-function Chips({ q, locale, labels }: { q: { diff: 1 | 2 | 3; cat?: string | null }; locale: Locale; labels: string[] }) {
-  const cat = catLabel(q.cat, locale);
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5">
-      {cat && <span className="bg-white/10 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-soft [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">{cat}</span>}
-      <span className={`px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-[0.18em] [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)] ${q.diff === 3 ? "bg-doom text-white" : q.diff === 2 ? "bg-gold text-black" : "bg-ok text-black"}`}>{labels[q.diff - 1]}</span>
-    </div>
-  );
+function Chips({ q, labels }: { q: { diff: 1 | 2 | 3 }; labels: string[] }) {
+  return <span className={`px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-[0.18em] [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)] ${q.diff === 3 ? "bg-doom text-white" : q.diff === 2 ? "bg-gold text-black" : "bg-ok text-black"}`}>{labels[q.diff - 1]}</span>;
 }
 
 /** The fact that comes with a question, after it is answered. */

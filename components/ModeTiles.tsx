@@ -59,8 +59,8 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
   const next = useNextDaily(done);
 
   const side = [
-    { slug: "predict" as const, tone: "tone-violet", bolt: ["#fff6b0", "#ffd100"], t: d.predict, status: d.picks(picks ?? 0, total), meter: picks !== null ? picks / total : null },
-    { slug: "play" as const, tone: "tone-cyan", bolt: ["#ffffff", "#2f8cff"], t: d.play, status: d.best, meter: null },
+    { slug: "predict" as const, tone: "tone-violet", bolt: ["#fff6b0", "#ffd100"], t: d.predict, status: d.picks(picks ?? 0, total) },
+    { slug: "play" as const, tone: "tone-cyan", bolt: ["#ffffff", "#2f8cff"], t: d.play, status: d.best },
   ];
 
   return (
@@ -73,14 +73,10 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
         <div className="relative flex items-center gap-3">
           <Icon slug="daily" big />
           <span className="bg-black px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-[0.2em] text-gold [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">{d.today}</span>
-          {daily && daily.streak > 0 && <span className="mr-14 ml-auto bg-black/45 px-2.5 py-1 text-xs font-extrabold text-white [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🔥 {daily.streak}</span>}
         </div>
         <div className="relative mt-auto pt-6">
           <p className="display ink text-6xl text-white sm:text-7xl">{d.daily[0]}</p>
           <p className="mt-2 max-w-xs text-sm font-semibold opacity-90">{d.daily[1]}</p>
-          <div className="mt-4 flex gap-1.5" aria-hidden>
-            {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-2.5 flex-1 -skew-x-[20deg] ${done && i < (daily?.played?.correct ?? 0) ? "bg-ok" : done ? "bg-black/50" : "bg-black/25"}`} />)}
-          </div>
           <div className="mt-4 flex items-center justify-between gap-3 bg-black/30 py-2 pl-3 pr-2 [clip-path:polygon(8px_0,100%_0,100%_100%,0_100%,0_8px)]">
             <span className="text-xs font-bold">{done ? `${d.dailyDone(daily!.played!.correct)}${next ? ` · ${d.next(next)}` : ""}` : d.dailyReady}</span>
             <span className="btn btn-doom !px-5 !py-2 !text-sm">{d.go} ▸</span>
@@ -98,7 +94,6 @@ export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; to
           <div className="relative mt-auto pt-4">
             <p className="display t-gold text-[2.1rem] leading-none sm:text-5xl">{x.t[0]}</p>
             <p className="mt-1.5 hidden text-sm font-semibold opacity-90 sm:block">{x.t[1]}</p>
-            {x.meter !== null && <div className="mt-3 h-1.5 bg-black/35"><div className="h-full bg-gold" style={{ width: `${Math.round(x.meter * 100)}%` }} /></div>}
             <p className="mt-2 text-[0.7rem] font-bold leading-tight opacity-90">{x.status}</p>
             <span className="btn btn-gold mt-3 w-full !px-3 !py-2 !text-sm">{d.go} ▸</span>
           </div>
