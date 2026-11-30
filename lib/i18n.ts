@@ -18,6 +18,7 @@ const tr = {
   ribbon: ["Tahmin et", "Bilgini sına", "Doomsday", "Kim ölecek?", "Kim dönecek?", "18 Aralık"],
   home: {
     choose: "Ne oynamak istersin?",
+    today: "Bugünün görevi", next: (t: string) => `Yeni sorular ${t} sonra`, stat: ["Seri", "Rekor", "Sıra"] as string[],
     daily: ["Günlük", "Herkese aynı 5 soru, her gün yeni."],
     predict: ["Tahmin", "Doomsday hakkında 12 soru. Film çıkınca kim haklı?"],
     play: ["Sonsuz", "15 saniye, tek hata. Rekoru kır."],
@@ -89,7 +90,7 @@ const tr = {
     again: "Tekrar oyna",
     question: "Soru",
     score: "Skor",
-    best: "En iyin",
+    best: "En iyin", nextCombo: "Sonraki kombo", record: "Yeni rekor!",
     fifty: "50:50",
     timeUp: "Süre doldu.",
     wrong: "Yanlış.",
@@ -176,6 +177,7 @@ const en: typeof tr = {
   ribbon: ["Predict", "Test yourself", "Doomsday", "Who dies?", "Who returns?", "18 December"],
   home: {
     choose: "What do you want to play?",
+    today: "Today's mission", next: (t: string) => `New questions in ${t}`, stat: ["Streak", "Record", "Rank"] as string[],
     daily: ["Daily", "The same 5 questions for all, new every day."],
     predict: ["Predict", "12 questions about Doomsday. Who'll be right?"],
     play: ["Endless", "15 seconds, one miss. Beat the record."],
@@ -247,7 +249,7 @@ const en: typeof tr = {
     again: "Play again",
     question: "Question",
     score: "Score",
-    best: "Your best",
+    best: "Your best", nextCombo: "Next combo", record: "New record!",
     fifty: "50:50",
     timeUp: "Time's up.",
     wrong: "Wrong.",

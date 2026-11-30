@@ -40,6 +40,8 @@ export function Trivia({ locale }: { locale: Locale }) {
 
   const loadTop = useCallback(() => { fetch("/api/trivia/top").then((r) => (r.ok ? r.json() : [])).then((t) => setTop(Array.isArray(t) ? t : [])).catch(() => {}); }, []);
   useEffect(() => { loadTop(); }, [loadTop]);
+  // The result opens at the top, so the cover is seen whole.
+  useEffect(() => { if (phase === "end") window.scrollTo({ top: 0 }); }, [phase]);
 
   const start = useCallback(async () => {
     if (!player) { ask(true); return; }
@@ -138,17 +140,29 @@ export function Trivia({ locale }: { locale: Locale }) {
 
   if (phase === "end" && end) return (
     <div className="mx-auto max-w-2xl pt-12 pb-10 text-center">
-      <p className="eyebrow text-muted">{end.all ? d.allDone : d.over}</p>
-      <p className="display glow tabular mt-4 text-[clamp(5rem,20vw,10rem)] text-doom">{score}</p>
-      <p className="mt-2 text-soft">{d.answered(q ? q.n + (end.all ? 1 : 0) : 0)}{end.rank ? <> · <span className="font-bold text-gold">{d.rank(end.rank)}</span></> : null}</p>
-      {best !== null && score > best && <p className="mt-2 text-xs font-bold uppercase tracking-[0.25em] text-gold">★ {d.best}</p>}
+      {(() => {
+        const record = best !== null ? score > best : score > 0;
+        const answered = q ? q.n + (end.all ? 1 : 0) : 0;
+        return (
+          <div className={`cover mx-auto max-w-md px-6 pb-8 pt-6 ${record || end.all ? "cover-win" : ""}`}>
+            <div className="flex items-center justify-between text-[0.62rem] font-extrabold uppercase tracking-[0.22em]">
+              <span className="bg-black px-2 py-1 text-gold">{DICT[locale].brand}</span>
+              <span className="opacity-80">#{String(answered).padStart(3, "0")}</span>
+            </div>
+            <p className="display ink mt-5 text-4xl text-white">{end.all ? d.allDone : d.over}</p>
+            <p className="display tabular mt-2 text-[clamp(5.5rem,24vw,9rem)] leading-none text-white [-webkit-text-stroke:0.04em_#000] [paint-order:stroke_fill] [text-shadow:0.05em_0.07em_0_#000]">{score}</p>
+            <p className="mt-3 text-sm font-bold">{d.answered(answered)}{end.rank ? <> · {d.rank(end.rank)}</> : null}</p>
+            {record && <p className="stamp mt-4 bg-black text-lg text-gold">★ {d.record}</p>}
+          </div>
+        );
+      })()}
       {!end.all && (end.rightText || end.timeUp) && (
         <p className="plate mx-auto mt-8 max-w-md px-5 py-4 text-sm text-soft">{end.timeUp ? d.timeUp : d.wrong} {end.rightText && <>{d.rightWas} <span className="font-bold text-ok">{end.rightText}</span></>}</p>
       )}
       <div className="mx-auto max-w-md"><Fact text={end.fact} label={D.extra.fact} /></div>
       {error && <p role="alert" className="mt-4 text-sm text-ember">{error}</p>}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button type="button" className="btn btn-doom" onClick={start} autoFocus>{d.again}</button>
+        <button type="button" className="btn btn-doom" onClick={start}>{d.again}</button>
         {score > 0 && run && <ShareButton run={run} locale={locale} score={score} answered={q ? q.n + (end.all ? 1 : 0) : 0} />}
       </div>
       {board}
@@ -177,6 +191,13 @@ export function Trivia({ locale }: { locale: Locale }) {
         </div>
       </div>
 
+      {(q.combo ?? 1) < 2 && (
+        <div className="mb-3 flex items-center gap-2" aria-hidden>
+          <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.18em] text-muted">{d.nextCombo}</span>
+          <span className="flex flex-1 gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 -skew-x-[20deg] transition-colors ${i < q.n % 5 ? "bg-gold" : "bg-white/10"}`} />)}</span>
+          <span className="text-[0.65rem] font-black italic text-gold">×{(Math.min(4, Math.floor(q.n / 5) + 1) * 0.25 + 1).toLocaleString(locale)}</span>
+        </div>
+      )}
       <div key={q.n} className={`plate slash rise relative overflow-hidden p-6 sm:p-8 ${picked !== null && right !== null && picked !== right ? "shake" : ""} ${late ? "border-ember/40" : "plate-glow"}`}>
         <div className="absolute inset-x-0 top-0 h-1 bg-white/5">
           <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-ember" : "bg-doom"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
