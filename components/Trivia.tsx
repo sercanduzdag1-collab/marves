@@ -11,7 +11,7 @@ import { mediaUrl } from "@/lib/media";
  */
 const TIME = 15;
 type Q = { n: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[]; img?: string | null; cat?: string | null; combo?: number };
-type Answer = { correct: boolean; gained: number; score: number; right: number; next: Q | null; done: boolean; rank: number | null; combo?: number; fact_tr?: string | null; fact_en?: string | null };
+type Answer = { correct: boolean; gained: number; score: number; right: number; next: Q | null; done: boolean; rank: number | null; combo?: number };
 const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch {} };
 
 export function Trivia({ locale }: { locale: Locale }) {
@@ -29,7 +29,7 @@ export function Trivia({ locale }: { locale: Locale }) {
   const [removed, setRemoved] = useState<number[]>([]);
   const [fiftyUsed, setFiftyUsed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [end, setEnd] = useState<{ timeUp: boolean; rank: number | null; all: boolean; rightText: string | null; fact?: string | null } | null>(null);
+  const [end, setEnd] = useState<{ timeUp: boolean; rank: number | null; all: boolean; rightText: string | null} | null>(null);
   const [error, setError] = useState("");
   const timer = useRef(0);
 
@@ -64,7 +64,7 @@ export function Trivia({ locale }: { locale: Locale }) {
         buzz([70, 50, 70]);
         const opts = locale === "tr" ? q.opts_tr : q.opts_en;
         await new Promise((res) => setTimeout(res, 1300));
-        setEnd({ timeUp: choice === null, rank: r.rank, all: false, rightText: opts[r.right] ?? null, fact: locale === "tr" ? r.fact_tr : r.fact_en }); setPhase("end");
+        setEnd({ timeUp: choice === null, rank: r.rank, all: false, rightText: opts[r.right] ?? null }); setPhase("end");
       }
     } catch {
       setError(d.lost); setEnd({ timeUp: false, rank: null, all: false, rightText: null }); setPhase("end");
@@ -130,7 +130,6 @@ export function Trivia({ locale }: { locale: Locale }) {
       {!end.all && (end.rightText || end.timeUp) && (
         <p className="plate mx-auto mt-8 max-w-md px-5 py-4 text-sm text-soft">{end.timeUp ? d.timeUp : d.wrong} {end.rightText && <>{d.rightWas} <span className="font-bold text-ok">{end.rightText}</span></>}</p>
       )}
-      <div className="mx-auto max-w-md"><Fact text={end.fact} label={D.extra.fact} /></div>
       {error && <p role="alert" className="mt-4 text-sm text-ember">{error}</p>}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button type="button" className="btn btn-doom" onClick={start}>{d.again}</button>
@@ -150,7 +149,6 @@ export function Trivia({ locale }: { locale: Locale }) {
           <p className="display tabular text-4xl">{String(q.n + 1).padStart(2, "0")}</p>
         </div>
         <div className="flex flex-col items-center gap-1.5">
-          <Chips q={q} labels={d.diff} />
           {q.combo && q.combo > 1 && <span key={q.combo} className="pop tone-violet px-3 py-1 text-xs font-black italic uppercase tracking-wider [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">{D.extra.combo} ×{q.combo.toLocaleString(locale)}</span>}
         </div>
         <div className="relative text-right">
@@ -211,17 +209,3 @@ function ShareButton({ run, locale, score, answered }: { run: string; locale: Lo
   return <button type="button" className="btn btn-ghost" onClick={share} disabled={busy}>{busy ? "…" : d.play.share}</button>;
 }
 
-function Chips({ q, labels }: { q: { diff: 1 | 2 | 3 }; labels: string[] }) {
-  return <span className={`px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-[0.18em] [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)] ${q.diff === 3 ? "bg-doom text-white" : q.diff === 2 ? "bg-gold text-black" : "bg-ok text-black"}`}>{labels[q.diff - 1]}</span>;
-}
-
-/** The fact that comes with a question, after it is answered. */
-export function Fact({ text, label }: { text: string | null | undefined; label: string }) {
-  if (!text) return null;
-  return (
-    <div className="plate pop mt-5 flex gap-3 p-4 text-left">
-      <span className="hex grid size-9 shrink-0 place-items-center bg-gold text-lg font-black text-black">!</span>
-      <div><p className="eyebrow text-[0.62rem] text-gold">{label}</p><p className="mt-1 text-sm leading-relaxed text-fg">{text}</p></div>
-    </div>
-  );
-}

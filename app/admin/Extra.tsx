@@ -97,7 +97,6 @@ export function StatsTab({ call }: { call: Call }) {
 
 /* ── Trivia questions ────────────────────────────────────────────────────────────────────────────────────────── */
 type TQ = { id: number | null; diff: number; q_tr: string; q_en: string; opts_tr: string[]; opts_en: string[]; answer: number; active: boolean; asked: number; right: number; image: string | null; category?: string | null; fact_tr?: string | null; fact_en?: string | null };
-const DIFF = ["", "Kolay", "Orta", "Zor"];
 const pct = (q: TQ) => (q.asked ? Math.round((q.right / q.asked) * 100) : null);
 
 export function TriviaTab({ call, sb }: { call: Call; sb: SB }) {
@@ -126,10 +125,8 @@ export function TriviaTab({ call, sb }: { call: Call; sb: SB }) {
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-semibold leading-snug">{r.q_tr}</span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <Chip tone={r.diff === 3 ? "bg-doom/25 text-doom" : r.diff === 2 ? "bg-gold/20 text-gold" : "bg-ok/20 text-ok"}>{DIFF[r.diff]}</Chip>
                   {r.category && CATS[r.category] && <Chip>{CATS[r.category][0]}</Chip>}
                   {r.image && <Chip>🖼</Chip>}
-                  {r.fact_tr && <Chip>💡</Chip>}
                   {!r.active && <Chip>Taslak</Chip>}
                   <span className="text-xs text-muted">✓ {r.opts_tr[r.answer]}</span>
                 </span>
@@ -153,7 +150,7 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
   const setOpt = (lang: "opts_tr" | "opts_en", i: number, text: string) => set({ [lang]: v[lang].map((o, k) => (k === i ? text : o)) } as Partial<TQ>);
   async function save() {
     setBusy(true); setMsg("");
-    try { await call("admin_trivia_save", { qid: v.id, d: v.diff, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}),
+    try { await call("admin_trivia_save", { qid: v.id, d: 2, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}),
       ...(v.category || q.category || v.fact_tr || q.fact_tr || v.fact_en || q.fact_en ? { cat: v.category || null, ftr: v.fact_tr ?? null, fen: v.fact_en ?? null } : {}) }); await dropOld(sb, q.image, v.image); done(); }
     catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve dört seçenek gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message === "category" ? "Geçersiz kategori." : (e as Error).message); }
     finally { setBusy(false); }
@@ -164,7 +161,6 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
         <p className="font-bold">{q.id ? `Soru #${q.id}` : "Yeni bilgi sorusu"}</p>
         <Toggle on={v.active} onChange={(active) => set({ active })} label="Yayında" />
       </div>
-      <Field label="Zorluk"><Seg value={v.diff} onChange={(diff) => set({ diff })} options={[[1, "Kolay", "bg-ok text-black"], [2, "Orta", "bg-gold text-black"], [3, "Zor", "bg-doom text-white"]]} /></Field>
       <Field label="Kategori"><Seg value={v.category ?? ""} onChange={(c) => set({ category: c || null })} options={[["", "Yok"], ...Object.entries(CATS).map(([k, [tr]]) => [k, tr] as [string, string])]} /></Field>
       <Field label="Soru · Türkçe"><Area value={v.q_tr} onChange={(q_tr) => set({ q_tr })} placeholder="ör. Thor'un çekicinin adı nedir?" /></Field>
       <Field label="Question · English"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. What is Thor's hammer called?" /></Field>
@@ -190,8 +186,6 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
         </div>
         <p className="mt-2 text-xs text-muted">Seçenekler oyunda her seferinde karıştırılır.</p>
       </div>
-      <Field label="💡 Biliyor muydun? · Türkçe" hint="Cevaptan sonra gösterilir. Kısa ve doğru bir bilgi."><Area value={v.fact_tr ?? ""} onChange={(fact_tr) => set({ fact_tr })} /></Field>
-      <Field label="💡 Did you know? · English"><Area value={v.fact_en ?? ""} onChange={(fact_en) => set({ fact_en })} /></Field>
       <SaveBar>
         <button type="button" className="btn btn-gold flex-1 sm:flex-none" onClick={save} disabled={busy}>{busy ? "…" : "Kaydet"}</button>
         <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-semibold text-soft" onClick={done}>Kapat</button>

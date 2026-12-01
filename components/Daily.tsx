@@ -3,8 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
 import { mediaUrl } from "@/lib/media";
-import { Fact } from "./Trivia";
-import { catLabel } from "@/lib/categories";
 import { SITE_URL } from "@/lib/env";
 import { Burst } from "./Burst";
 import { Countdown } from "./Countdown";
@@ -17,7 +15,7 @@ const TIME = 15;
 type Q = { n: number; total: number; diff: 1 | 2 | 3; tr: string; en: string; opts_tr: string[]; opts_en: string[]; img?: string | null; cat?: string | null };
 type Result = { score: number; correct: number; pattern: string; streak: number; number: number; rank: number };
 type Start = { done: true; result: Result } | { done: false; run: string; number: number; score: number; pattern: string; q: Q };
-type Answer = { correct: boolean; gained: number; right: number; done: boolean; score?: number; pattern?: string; next?: Q; result?: Result; fact_tr?: string | null; fact_en?: string | null };
+type Answer = { correct: boolean; gained: number; right: number; done: boolean; score?: number; pattern?: string; next?: Q; result?: Result };
 type Me = { number: number; streak: number; played: { score: number; correct: number; pattern: string } | null };
 type Top = { nickname: string; score: number; correct: number; streak: number }[];
 const grid = (p: string) => p.split("").map((c) => (c === "1" ? "🟩" : "🟥")).join("");
@@ -43,8 +41,6 @@ export function Daily({ locale }: { locale: Locale }) {
   const [top, setTop] = useState<Top>([]);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  // After each answer: the outcome and its fact, until the player moves on.
-  const [reveal, setReveal] = useState<{ fact: string | null; go: () => void; last: boolean } | null>(null);
   const timer = useRef(0);
 
   const loadTop = useCallback(() => { fetch("/api/daily/top").then((r) => (r.ok ? r.json() : [])).then((t) => setTop(Array.isArray(t) ? t : [])).catch(() => {}); }, []);
@@ -81,7 +77,6 @@ export function Daily({ locale }: { locale: Locale }) {
       if (r.pattern !== undefined) setPattern(r.pattern); else if (r.result) setPattern(r.result.pattern);
       if (r.score !== undefined) setScore(r.score);
       const go = () => {
-        setReveal(null);
         if (r.done && r.result) {
           setResult(r.result); setPattern(r.result.pattern); setScore(r.result.score); setMe((m) => (m ? { ...m, streak: r.result!.streak } : m));
           setPhase("end"); loadTop();
@@ -89,21 +84,19 @@ export function Daily({ locale }: { locale: Locale }) {
           setQ(r.next); setPicked(null); setRight(null); setLeft(TIME);
         }
       };
-      const fact = (locale === "tr" ? r.fact_tr : r.fact_en) ?? null;
-      // With a fact to read, the player moves on when ready; without one, the game moves on by itself.
-      if (fact) setReveal({ fact, go, last: !!r.done });
-      else { await new Promise((res) => setTimeout(res, r.correct ? 650 : 1300)); go(); }
+      // A moment to see the right answer, then the game moves on by itself.
+      await new Promise((res) => setTimeout(res, r.correct ? 650 : 1300)); go();
     } catch {
       setError(D.play.lost); setPhase("intro");
     } finally { setBusy(false); }
   }, [run, q, busy, phase, D.play.lost, loadTop, locale]);
 
   useEffect(() => {
-    if (phase !== "play" || busy || reveal) return;
+    if (phase !== "play" || busy) return;
     timer.current = window.setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000);
     return () => window.clearInterval(timer.current);
-  }, [phase, q, busy, reveal]);
-  useEffect(() => { if (phase === "play" && !busy && !reveal && left === 0) answer(null); }, [left, phase, busy, reveal, answer]);
+  }, [phase, q, busy]);
+  useEffect(() => { if (phase === "play" && !busy && left === 0) answer(null); }, [left, phase, busy, answer]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest("input, textarea, dialog")) return;
@@ -202,7 +195,6 @@ export function Daily({ locale }: { locale: Locale }) {
         </div>
         <div className="flex flex-col items-center gap-2">
           {dots}
-          {catLabel(q.cat, locale) && <span className="bg-white/10 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-soft [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">{catLabel(q.cat, locale)}</span>}
         </div>
         <div className="relative text-right">
           <p className="eyebrow text-muted">{d.score}</p>
@@ -236,12 +228,6 @@ export function Daily({ locale }: { locale: Locale }) {
           })}
         </div>
         {right !== null && <p className={`pop mt-5 text-center text-sm font-extrabold uppercase tracking-[0.2em] ${picked === right ? "text-ok" : "text-doom"}`}>{picked === right ? d.right : picked === null ? d.timeUp : d.wrong}</p>}
-        {reveal && (
-          <>
-            <Fact text={reveal.fact} label={D.extra.fact} />
-            <button type="button" autoFocus onClick={reveal.go} className="btn btn-gold mt-5 w-full">{reveal.last ? D.extra.result : D.extra.next} ▸</button>
-          </>
-        )}
       </div>
       <p className="mt-5 text-xs text-muted">{player?.nick}{streak > 0 && <> · 🔥 {d.streak(streak)}</>}</p>
     </div>

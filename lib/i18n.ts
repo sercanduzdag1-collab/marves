@@ -103,7 +103,6 @@ const tr = {
     save: "Görseli indir",
     busy: "Şu an çok yoğun, birazdan tekrar dene.",
     lost: "Bağlantı koptu; oyun sona erdi.",
-    diff: ["Kolay", "Orta", "Zor"],
   },
   board: {
     title: "Sıralama",
@@ -156,7 +155,7 @@ const tr = {
     play: "Oynamaya devam et",
     road: "Kahraman yolu", badges: "Rozetler", xp: "XP", top: "En yüksek rütbe", toNext: (n: number, t: string) => `${t} rütbesine ${n} XP`,
   },
-  extra: { fact: "Biliyor muydun?", combo: "Kombo", next: "Sonraki soru", result: "Sonucu gör", profile: "Profil", podium: "Zirve" },
+  extra: { combo: "Kombo", next: "Sonraki soru", result: "Sonucu gör", profile: "Profil", podium: "Zirve" },
   card: { share: "Tahminlerimi paylaş", making: "Hazırlanıyor…", title: "Benim Doomsday kehanetlerim", story: "Instagram hikâyesi", x: "X'te paylaş",
     post: "Avengers: Doomsday için kehanetlerim hazır. Sen ne düşünüyorsun? 🔮",
     xHint: "Görsel indirildi; açılan X penceresinde gönderiye ekleyebilirsin.", storyHint: "Görsel indirildi; Instagram'da hikâyene ekleyebilirsin." },
@@ -263,7 +262,6 @@ const en: typeof tr = {
     save: "Download image",
     busy: "Very busy right now, try again shortly.",
     lost: "Connection lost; the game has ended.",
-    diff: ["Easy", "Medium", "Hard"],
   },
   board: {
     title: "Leaderboard",
@@ -316,7 +314,7 @@ const en: typeof tr = {
     play: "Keep playing",
     road: "Hero road", badges: "Badges", xp: "XP", top: "Top rank reached", toNext: (n: number, t: string) => `${n} XP to ${t}`,
   },
-  extra: { fact: "Did you know?", combo: "Combo", next: "Next question", result: "See result", profile: "Profile", podium: "Top" },
+  extra: { combo: "Combo", next: "Next question", result: "See result", profile: "Profile", podium: "Top" },
   card: { share: "Share my predictions", making: "Preparing…", title: "My Doomsday prophecies", story: "Instagram story", x: "Share on X",
     post: "My Avengers: Doomsday prophecies are in. What's your call? 🔮",
     xHint: "Image downloaded; add it to the post in the X window that opened.", storyHint: "Image downloaded; add it to your Instagram story." },
