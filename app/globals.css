@@ -176,19 +176,20 @@ body::before {
 .zap { animation: zap 3.4s linear infinite; }
 @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 
-/* ── Opening titles: a portal of four rings, the name settling, a four-colour line ─────────────────────────────── */
-@keyframes op-ring { 0% { opacity: 0; transform: scale(.25) rotate(-20deg); } 55% { opacity: .9; } 100% { opacity: .55; transform: scale(1) rotate(0); } }
-.op-ring { animation: op-ring 1.1s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes op-core { from { opacity: 0; transform: translate(-50%, -50%) scale(.4); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-.op-core { animation: op-core 1.2s ease-out .2s both; }
-@keyframes op-word { from { opacity: 0; letter-spacing: .5em; filter: blur(10px); } to { opacity: 1; letter-spacing: .02em; filter: blur(0); } }
-.op-word { animation: op-word .9s cubic-bezier(.2,.8,.2,1) .35s both; }
-@keyframes op-seg { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-.op-seg { transform-origin: left; animation: op-seg .35s cubic-bezier(.6,0,.2,1) both; }
-@keyframes op-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.op-fade { opacity: 0; animation: op-in .45s ease 1.25s forwards; }
-@keyframes op-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
-.op-out { animation: op-out .45s ease forwards; }
+/* ── Opening titles ───────────────────────────────────────────────────────────────────────────────────────────── */
+@keyframes op-slam { 0% { opacity: 0; transform: scale(1.35) rotate(calc(var(--r) * 4)); } 60% { opacity: 1; transform: scale(.97) rotate(var(--r)); } 100% { opacity: 1; transform: scale(1) rotate(var(--r)); } }
+.op-slam { opacity: 0; animation: op-slam .42s cubic-bezier(.2,.9,.25,1.15) both; }
+@keyframes op-dive-in { from { transform: scale(1); opacity: 1; filter: blur(0); } to { transform: scale(3.2); opacity: 0; filter: blur(6px); } }
+.op-dive { animation: op-dive-in .55s cubic-bezier(.6,0,.4,1) 1.05s forwards; }
+@keyframes op-in { from { opacity: 0; } to { opacity: 1; } }
+.op-title { opacity: 0; animation: op-in .35s ease 1.25s forwards; }
+@keyframes op-letter { 0% { opacity: 0; transform: translateY(-60%) rotate(-8deg) scale(1.3); } 70% { opacity: 1; transform: translateY(4%) rotate(1deg) scale(.98); } 100% { opacity: 1; transform: none; } }
+.op-letter { opacity: 0; animation: op-letter .5s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes op-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.op-line { transform: scaleX(0); transform-origin: left; animation: op-line .5s cubic-bezier(.7,0,.2,1) 1.95s forwards; }
+.op-fade { opacity: 0; animation: op-in .4s ease 2.2s forwards; }
+@keyframes op-lift { to { transform: translateY(-100%); } }
+.op-lift { animation: op-lift .65s cubic-bezier(.7,0,.25,1) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
