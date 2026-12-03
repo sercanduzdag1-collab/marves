@@ -19,7 +19,7 @@ type Q = {
 type Card = { name_tr: string; name_en: string; title_tr: string; title_en: string; img: string | null; traits_tr: string[]; traits_en: string[] };
 type Stat = "power" | "speed" | "durability" | "intellect" | "combat" | "energy";
 const STATS: Stat[] = ["power", "speed", "durability", "intellect", "combat", "energy"];
-type Reveal = { stat: Stat | "overall"; a: Record<Stat, number>; b: Record<Stat, number> };
+type Reveal = { stat: Stat | "overall"; a: Record<Stat, number> & { tier?: number }; b: Record<Stat, number> & { tier?: number } };
 type Result = {
   score: number; correct: number; total: number; accuracy: number; streak: number; secs: number; max: number; grade: string;
   prev: number | null; record: boolean; rank: number | null; vs: { nick: string; score: number; correct: number } | null; outcome: "win" | "loss" | "draw" | null;
@@ -144,6 +144,7 @@ export function Arena({ locale, mode, vs: vsParam }: { locale: Locale; mode: Are
         <div className="p-5 pt-0 sm:p-7 sm:pt-0">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{info.name}</h1>
           <p className="mt-2 text-white/70">{info.desc}</p>
+          {mode === "battle" && <p className="mt-3 text-xs leading-relaxed text-white/50">{g.battleNote}</p>}
           {rival && <p className="mt-4 rounded-xl bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] px-4 py-3 text-sm font-semibold">{g.vs(rival.nick, rival.score)}</p>}
           <ul className="mt-5 grid grid-cols-3 gap-2">
             {info.rules.map(([a, b]) => (
@@ -361,15 +362,14 @@ function FighterCard({ c, i, locale, state, disabled, onPick, pickLabel }: {
 
 /** After the answer: both characters' six ratings side by side, the one asked about lit up. */
 function StatCompare({ r, names, labels, total }: { r: Reveal; names: [string, string]; labels: Record<Stat, string>; total: string }) {
-  const sum = (x: Record<Stat, number>) => STATS.reduce((a, k) => a + (x[k] ?? 0), 0);
   const rows: [string, number, number, boolean, number][] = STATS.map((k) => [labels[k], r.a[k] ?? 0, r.b[k] ?? 0, r.stat === k, 100]);
-  rows.push([total, sum(r.a), sum(r.b), r.stat === "overall", 600]);
+  if (r.a.tier != null && r.b.tier != null) rows.push([total, r.a.tier, r.b.tier, r.stat === "overall", 100]);
   return (
     <div className="fade-in mt-5 rounded-2xl bg-black/25 p-3 sm:p-4">
       <div className="mb-2 flex justify-between gap-2 text-xs font-bold text-white/70"><span className="truncate">{names[0]}</span><span className="truncate text-right">{names[1]}</span></div>
       <ul className="space-y-1.5">
-        {rows.map(([label, a, b, on, max]) => (
-          <li key={label} className={`grid grid-cols-[2rem_1fr_auto_1fr_2rem] items-center gap-2 rounded-lg px-1.5 py-1 text-xs ${on ? "bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]" : ""}`}>
+        {rows.map(([label, a, b, on, max], i) => (
+          <li key={label} className={`${i === STATS.length ? "mt-2 border-t border-white/10 pt-2" : ""} grid grid-cols-[2rem_1fr_auto_1fr_2rem] items-center gap-2 rounded-lg px-1.5 py-1 text-xs ${on ? "bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]" : ""}`}>
             <b className={`tabular text-right ${a > b ? "text-white" : "text-white/55"}`}>{a}</b>
             <span className="flex h-2 justify-end overflow-hidden rounded-full bg-white/8"><span className="h-full rounded-full" style={{ width: `${(a / max) * 100}%`, background: a >= b ? "var(--accent)" : "rgb(255 255 255 / .3)" }} /></span>
             <span className={`w-20 text-center text-[0.68rem] font-semibold sm:w-24 ${on ? "text-white" : "text-white/55"}`}>{label}</span>

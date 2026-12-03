@@ -423,11 +423,15 @@ export async function dropOld(sb: SB, before: string | null, after: string | nul
 }
 
 /* ── Battle Quiz characters ─────────────────────────────────────────────────────────────────────────────────── */
-type FStat = "power" | "speed" | "durability" | "intellect" | "combat" | "energy";
-const FSTATS: [FStat, string][] = [["power", "Güç"], ["speed", "Hız"], ["durability", "Dayanıklılık"], ["intellect", "Zekâ"], ["combat", "Dövüş"], ["energy", "Enerji"]];
+type FStat = "power" | "speed" | "durability" | "intellect" | "combat" | "energy" | "tier";
+const FSTATS: [FStat, string, string][] = [
+  ["power", "Güç", "Fiziksel güç: kaldırma ve vurma"], ["speed", "Hız", "Koşma, uçma ve refleks; ışınlanma ve portal sayılmaz"],
+  ["durability", "Dayanıklılık", "Darbeye dayanma ve iyileşme; kalkan ve zırh dahil"], ["intellect", "Zekâ", "Bilim, strateji ve bilgi"],
+  ["combat", "Dövüş", "Dövüş becerisi ve tecrübe; güçten bağımsız"], ["energy", "Enerji", "Işın, büyü, ateş, psişik saldırı gibi enerji kullanımı"]];
+const LEVELS = [10, 25, 40, 55, 70, 85, 100];
 type Fighter = { id: number | null; name_tr: string; name_en: string; title_tr: string; title_en: string; image: string | null;
   stats: Record<FStat, number>; traits_tr: string[]; traits_en: string[]; active: boolean };
-const ftotal = (f: Fighter) => FSTATS.reduce((a, [k]) => a + (f.stats[k] ?? 0), 0);
+const ftotal = (f: Fighter) => f.stats.tier ?? 0;
 
 export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
   const [rows, setRows] = useState<Fighter[]>([]), [msg, setMsg] = useState(""), [search, setSearch] = useState(""),
@@ -437,12 +441,16 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
   const shown = rows.filter((r) => (!search || `${r.name_tr} ${r.name_en} ${r.title_tr}`.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")))
     && (only === "all" || (only === "nophoto" ? !r.image : !r.active)));
   const blank: Fighter = { id: null, name_tr: "", name_en: "", title_tr: "", title_en: "", image: null, active: true, traits_tr: ["", "", ""], traits_en: ["", "", ""],
-    stats: { power: 50, speed: 50, durability: 50, intellect: 50, combat: 50, energy: 50 } };
+    stats: { power: 40, speed: 40, durability: 40, intellect: 40, combat: 40, energy: 10, tier: 40 } };
   const done = () => { setEditing(null); load(); };
   const noPhoto = rows.filter((r) => !r.image).length;
   return (
     <div className="space-y-3">
-      <p className="rounded-xl bg-white/[0.04] p-3 text-sm text-soft">Her düelloda iki karakter ve bir özellik (ya da &quot;teke tek kim kazanır&quot; için toplam puan) seçilir; doğru cevap puanı yüksek olandır. Puanlar arasında en az 12 fark (toplamda 25) olan eşleşmeler sorulur. Cevaptan sonra oyuncu iki kartın tüm puanlarını görür.</p>
+      <div className="space-y-2 rounded-xl bg-white/[0.04] p-3 text-sm text-soft">
+        <p>Her düelloda iki karakter ve bir özellik ya da &quot;teke tek kim kazanır&quot; (Genel güç) sorulur; doğru cevap puanı yüksek olandır. Cevaptan sonra oyuncu iki kartın tüm puanlarını görür.</p>
+        <p>Puanlar Marvel&apos;ın resmî güç tablosu ölçeğini izler: 1–7 basamak, burada <b>10 · 25 · 40 · 55 · 70 · 85 · 100</b>. Bir basamak 15 puandır. Özellik sorusu en az 12, Genel güç sorusu en az 30 puan (iki basamak) fark olunca sorulur; böylece yakın, tartışmalı eşleşmeler sorulmaz.</p>
+        <p>Filmler esas alınır. Karakterin kendi gücü ve hep taşıdığı donanımı (kalkan, zırh, çekiç) sayılır; Sonsuzluk Taşları gibi sonradan alınanlar sayılmaz.</p>
+      </div>
       <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni karakter</button>
       <Input type="search" placeholder="🔎 Ara" value={search} onChange={(e) => setSearch(e.target.value)} />
       <Seg value={only} onChange={setOnly} options={[["all", "Hepsi"], ["nophoto", `Fotoğrafsız (${noPhoto})`], ["draft", "Taslak"]]} />
@@ -465,7 +473,7 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
                   {!r.active && <Chip>Taslak</Chip>}
                 </span>
               </span>
-              <span className="shrink-0 text-right text-xs text-muted">Toplam<b className="block text-base text-fg tabular-nums">{ftotal(r)}</b></span>
+              <span className="shrink-0 text-right text-xs text-muted">Genel<b className="block text-base text-fg tabular-nums">{ftotal(r)}</b></span>
             </button>
           </li>
         ))}
@@ -511,13 +519,14 @@ function FighterEditor({ f, call, sb, done }: { f: Fighter; call: Call; sb: SB; 
         <Field label="Title · English"><Input value={v.title_en} maxLength={80} placeholder="e.g. God of Thunder" onChange={(e) => set({ title_en: e.target.value })} /></Field>
       </div>
       <div>
-        <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Özellik puanları · 1–100 · toplam {ftotal(v)}</p>
+        <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Özellik puanları · 1–100 · basamaklar 10 · 25 · 40 · 55 · 70 · 85 · 100</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          {FSTATS.map(([k, label]) => (
-            <label key={k} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+          {[...FSTATS, ["tier", "Genel güç", "Teke tek dövüşte ne kadar tehlikeli; toplam değil, ayrı bir değerlendirme"] as [FStat, string, string]].map(([k, label, hint]) => (
+            <label key={k} className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3 py-2 ${k === "tier" ? "border-[#f0b429]/50 bg-[#f0b429]/10 sm:col-span-2" : "border-white/10 bg-black/25"}`}>
               <span className="w-24 shrink-0 text-sm font-semibold">{label}</span>
-              <input type="range" min={1} max={100} value={v.stats[k]} onChange={(e) => setStat(k, Number(e.target.value))} className="min-w-0 flex-1 accent-[#f0b429]" aria-label={label} />
-              <input type="number" min={1} max={100} value={v.stats[k]} onChange={(e) => setStat(k, Number(e.target.value))} className="w-14 rounded-md bg-black/40 px-2 py-1 text-right text-sm tabular-nums" aria-label={`${label} puanı`} />
+              <input type="range" min={1} max={100} value={v.stats[k] ?? 40} onChange={(e) => setStat(k, Number(e.target.value))} className="min-w-0 flex-1 accent-[#f0b429]" aria-label={label} />
+              <input type="number" min={1} max={100} value={v.stats[k] ?? 40} onChange={(e) => setStat(k, Number(e.target.value))} className="w-14 rounded-md bg-black/40 px-2 py-1 text-right text-sm tabular-nums" aria-label={`${label} puanı`} />
+              <span className="w-full text-[0.7rem] text-muted">{hint} · basamak {LEVELS.findIndex((x) => (v.stats[k] ?? 40) <= x) + 1 || 7}/7</span>
             </label>
           ))}
         </div>

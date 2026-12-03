@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import { FIGHTERS } from "../content/fighters.mjs";
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const arr = (a) => `array[${a.map(q).join(", ")}]::text[]`;
-const K = ["power", "speed", "durability", "intellect", "combat", "energy"];
+const K = ["power", "speed", "durability", "intellect", "combat", "energy", "tier"];
 const rows = FIGHTERS.map(([key, ntr, nen, ttr, ten, st, tr, en]) =>
   `  (${q(key)}, ${q(ntr)}, ${q(nen)}, ${q(ttr)}, ${q(ten)}, ${q(JSON.stringify(Object.fromEntries(K.map((k, i) => [k, st[i]]))))}::jsonb, ${arr(tr)}, ${arr(en)})`);
 writeFileSync(new URL("../supabase/migrations/0014_fighters_content.sql", import.meta.url),
