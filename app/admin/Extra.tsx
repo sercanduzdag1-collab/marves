@@ -174,7 +174,7 @@ function ModeItemEditor({ q, mode, call, done }: { q: MItem; mode: "mystery" | "
   async function save() {
     setBusy(true); setMsg("");
     try { await call("admin_mode_item_save", { iid: v.id, m: mode, d: v.data, ans: v.answer, is_active: v.active }); done(); }
-    catch (e) { setMsg((e as Error).message === "item" ? (mode === "mystery" ? "Eksik alan var: iki dilde dört ipucu ve en az bir dilde dört cevap gerekli." : "Eksik alan var: iki dilde soru ve en az bir dilde iki taraf gerekli.") : (e as Error).message); }
+    catch (e) { setMsg((e as Error).message === "item" ? (mode === "mystery" ? "Eksik alan var: dört ipucu ve dört cevabın her biri en az bir dilde yazılmalı." : "Eksik alan var: soru ve iki taraf en az bir dilde yazılmalı.") : (e as Error).message); }
     finally { setBusy(false); }
   }
   return (
@@ -194,7 +194,7 @@ function ModeItemEditor({ q, mode, call, done }: { q: MItem; mode: "mystery" | "
                   <p className="mb-2 text-xs font-bold text-soft">İpucu {i + 1} · {["400", "300", "200", "100"][i]} puan</p>
                   <div className="space-y-2">
                     <Input placeholder={`İpucu ${i + 1} (Türkçe)`} value={v.data.clues_tr?.[i] ?? ""} onChange={(e) => setAt("clues_tr", i, e.target.value)} />
-                    <Input placeholder={`Clue ${i + 1} (English)`} value={v.data.clues_en?.[i] ?? ""} onChange={(e) => setAt("clues_en", i, e.target.value)} />
+                    <Input placeholder={`Clue ${i + 1} (English) · boşsa Türkçesi`} value={v.data.clues_en?.[i] ?? ""} onChange={(e) => setAt("clues_en", i, e.target.value)} />
                   </div>
                 </div>
               ))}
@@ -204,7 +204,7 @@ function ModeItemEditor({ q, mode, call, done }: { q: MItem; mode: "mystery" | "
       ) : (
         <>
           <Field label="Soru · Türkçe"><Area value={v.data.q_tr ?? ""} onChange={(q_tr) => setData({ q_tr })} placeholder="ör. Hangisi daha önce vizyona girdi?" /></Field>
-          <Field label="Question · English"><Area value={v.data.q_en ?? ""} onChange={(q_en) => setData({ q_en })} placeholder="e.g. Which was released first?" /></Field>
+          <Field label="Question · English (boşsa Türkçesi kullanılır)"><Area value={v.data.q_en ?? ""} onChange={(q_en) => setData({ q_en })} placeholder="e.g. Which was released first?" /></Field>
         </>
       )}
       <div>
@@ -294,7 +294,7 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
     setBusy(true); setMsg("");
     try { await call("admin_trivia_save", { qid: v.id, d: 2, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}),
       ...(v.category || q.category || v.fact_tr || q.fact_tr || v.fact_en || q.fact_en ? { cat: v.category || null, ftr: v.fact_tr ?? null, fen: v.fact_en ?? null } : {}) }); await dropOld(sb, q.image, v.image); done(); }
-    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve her seçenek için en az bir dilde metin gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message === "category" ? "Geçersiz kategori." : (e as Error).message); }
+    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: soru ve her seçenek en az bir dilde yazılmalı." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message === "category" ? "Geçersiz kategori." : (e as Error).message); }
     finally { setBusy(false); }
   }
   return (
@@ -305,7 +305,7 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
       </div>
       <Field label="Kategori"><Seg value={v.category ?? ""} onChange={(c) => set({ category: c || null })} options={[["", "Yok"], ...Object.entries(CATS).map(([k, [tr]]) => [k, tr] as [string, string])]} /></Field>
       <Field label="Soru · Türkçe"><Area value={v.q_tr} onChange={(q_tr) => set({ q_tr })} placeholder="ör. Thor'un çekicinin adı nedir?" /></Field>
-      <Field label="Question · English"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. What is Thor's hammer called?" /></Field>
+      <Field label="Question · English (boşsa Türkçesi kullanılır)"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. What is Thor's hammer called?" /></Field>
       <ImageField sb={sb} prefix="trivia" value={v.image} onChange={(image) => set({ image })} />
       <div>
         <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Seçenekler · doğru olanı &quot;Doğru&quot; ile işaretle</p>

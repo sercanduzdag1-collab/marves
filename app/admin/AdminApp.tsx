@@ -178,7 +178,7 @@ function QuestionEditor({ q, call, reload, sb, open, onToggle }: { q: Q; call: C
       await call("admin_save_question", { qid: v.id, pos: v.position, tr: v.q_tr, en: v.q_en, opts: v.options, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}) });
       await dropOld(sb, q.image ?? null, v.image ?? null);
       setMsg("Kaydedildi ✓"); reload();
-    } catch (e) { setMsg((e as Error).message === "options" ? "Her seçeneğe en az bir dilde metin yazın (2–8 seçenek)." : (e as Error).message === "text" ? "Soru metni boş olamaz." : (e as Error).message); }
+    } catch (e) { setMsg((e as Error).message === "options" ? "Her seçeneğe en az bir dilde metin yazın (2–8 seçenek)." : (e as Error).message === "text" ? "Soruyu en az bir dilde yazın." : (e as Error).message); }
     finally { setBusy(false); }
   };
   const setAnswer = async (option: string | null) => {
@@ -214,7 +214,7 @@ function QuestionEditor({ q, call, reload, sb, open, onToggle }: { q: Q; call: C
             </label>
           </div>
           <Field label="Soru · Türkçe"><Area value={v.q_tr} onChange={(q_tr) => set({ q_tr })} placeholder="ör. Latveria cadıları sizce kim?" /></Field>
-          <Field label="Question · English"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. Who are the witches of Latveria?" /></Field>
+          <Field label="Question · English (boşsa Türkçesi kullanılır)"><Area value={v.q_en} onChange={(q_en) => set({ q_en })} placeholder="e.g. Who are the witches of Latveria?" /></Field>
           <ImageField sb={sb} prefix="questions" value={v.image ?? null} onChange={(image) => set({ image })} />
 
           <div>
