@@ -382,7 +382,7 @@ export function Banned({ call }: { call: Call }) {
 }
 
 /* ── A photo for a question: uploaded at once, kept in the form until the question is saved ─────────────────────── */
-export function ImageField({ sb, prefix, value, onChange }: { sb: SB; prefix: "trivia" | "questions"; value: string | null; onChange: (path: string | null) => void }) {
+export function ImageField({ sb, prefix, value, onChange, hint, portrait }: { sb: SB; prefix: "trivia" | "questions" | "fighters"; value: string | null; onChange: (path: string | null) => void; hint?: string; portrait?: boolean }) {
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
   async function pick(file: File) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setMsg("Yalnızca JPG, PNG ya da WebP."); return; }
@@ -397,13 +397,13 @@ export function ImageField({ sb, prefix, value, onChange }: { sb: SB; prefix: "t
   }
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-dashed border-white/20 p-3 sm:flex-row sm:items-center">
-      <div className="relative grid aspect-video w-full shrink-0 sm:w-40 place-items-center overflow-hidden rounded-lg bg-black/40 text-[0.65rem] text-muted">
+      <div className={`relative grid w-full shrink-0 place-items-center overflow-hidden rounded-lg bg-black/40 text-[0.65rem] text-muted ${portrait ? "aspect-[3/4] max-w-40 sm:w-32" : "aspect-video sm:w-40"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
         {value ? <img src={publicUrl(value)} alt="" className="size-full object-cover" /> : "Fotoğraf yok"}
         {busy && <span className="absolute inset-0 grid place-items-center bg-black/70 text-xs text-fg">Yükleniyor…</span>}
       </div>
       <div className="space-y-2">
-        <p className="text-xs text-muted">İsteğe bağlı: soruda gösterilecek fotoğraf (yatay olması iyi olur). Telifsiz ya da sana ait olmalı.</p>
+        <p className="text-xs text-muted">{hint ?? "İsteğe bağlı: soruda gösterilecek fotoğraf (yatay olması iyi olur). Telifsiz ya da sana ait olmalı."}</p>
         <div className="flex items-center gap-3">
           <label className="btn btn-comic !px-4 !py-2 cursor-pointer">
             {value ? "Değiştir" : "Fotoğraf ekle"}
@@ -420,4 +420,124 @@ export function ImageField({ sb, prefix, value, onChange }: { sb: SB; prefix: "t
 /** After a question is saved with a different photo, the old file is removed from storage. */
 export async function dropOld(sb: SB, before: string | null, after: string | null) {
   if (before && before !== after) await sb.storage.from("site").remove([before]);
+}
+
+/* ── Battle Quiz characters ─────────────────────────────────────────────────────────────────────────────────── */
+type FStat = "power" | "speed" | "durability" | "intellect" | "combat" | "energy";
+const FSTATS: [FStat, string][] = [["power", "Güç"], ["speed", "Hız"], ["durability", "Dayanıklılık"], ["intellect", "Zekâ"], ["combat", "Dövüş"], ["energy", "Enerji"]];
+type Fighter = { id: number | null; name_tr: string; name_en: string; title_tr: string; title_en: string; image: string | null;
+  stats: Record<FStat, number>; traits_tr: string[]; traits_en: string[]; active: boolean };
+const ftotal = (f: Fighter) => FSTATS.reduce((a, [k]) => a + (f.stats[k] ?? 0), 0);
+
+export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
+  const [rows, setRows] = useState<Fighter[]>([]), [msg, setMsg] = useState(""), [search, setSearch] = useState(""),
+    [only, setOnly] = useState<"all" | "nophoto" | "draft">("all"), [editing, setEditing] = useState<number | "new" | null>(null);
+  const load = useCallback(() => call<Fighter[]>("admin_fighters").then(setRows).catch((e) => setMsg(e.message)), [call]);
+  useEffect(() => { load(); }, [load]);
+  const shown = rows.filter((r) => (!search || `${r.name_tr} ${r.name_en} ${r.title_tr}`.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")))
+    && (only === "all" || (only === "nophoto" ? !r.image : !r.active)));
+  const blank: Fighter = { id: null, name_tr: "", name_en: "", title_tr: "", title_en: "", image: null, active: true, traits_tr: ["", "", ""], traits_en: ["", "", ""],
+    stats: { power: 50, speed: 50, durability: 50, intellect: 50, combat: 50, energy: 50 } };
+  const done = () => { setEditing(null); load(); };
+  const noPhoto = rows.filter((r) => !r.image).length;
+  return (
+    <div className="space-y-3">
+      <p className="rounded-xl bg-white/[0.04] p-3 text-sm text-soft">Her düelloda iki karakter ve bir özellik (ya da &quot;teke tek kim kazanır&quot; için toplam puan) seçilir; doğru cevap puanı yüksek olandır. Puanlar arasında en az 12 fark (toplamda 25) olan eşleşmeler sorulur. Cevaptan sonra oyuncu iki kartın tüm puanlarını görür.</p>
+      <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni karakter</button>
+      <Input type="search" placeholder="🔎 Ara" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <Seg value={only} onChange={setOnly} options={[["all", "Hepsi"], ["nophoto", `Fotoğrafsız (${noPhoto})`], ["draft", "Taslak"]]} />
+      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} karakter. Fotoğrafı olmayan karakter oyunda baş harfleriyle görünür.</p>
+      {msg && <p className="text-sm text-doom">{msg}</p>}
+      {editing === "new" && <FighterEditor f={blank} call={call} sb={sb} done={done} />}
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {shown.map((r) => editing === r.id ? <li key={r.id} className="sm:col-span-2"><FighterEditor f={r} call={call} sb={sb} done={done} /></li> : (
+          <li key={r.id}>
+            <button type="button" onClick={() => setEditing(r.id)} className={`g-panel flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-white/5 ${r.active ? "" : "opacity-50"}`}>
+              <span className="grid aspect-[3/4] w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-black/40 text-sm font-black text-white/30">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
+                {r.image ? <img src={publicUrl(r.image)} alt="" className="size-full object-cover" /> : r.name_tr.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{r.name_tr}</span>
+                <span className="block truncate text-xs text-muted">{r.title_tr}</span>
+                <span className="mt-1 flex flex-wrap gap-1.5">
+                  {!r.image && <Chip tone="bg-ember/20 text-ember">Fotoğraf yok</Chip>}
+                  {!r.active && <Chip>Taslak</Chip>}
+                </span>
+              </span>
+              <span className="shrink-0 text-right text-xs text-muted">Toplam<b className="block text-base text-fg tabular-nums">{ftotal(r)}</b></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FighterEditor({ f, call, sb, done }: { f: Fighter; call: Call; sb: SB; done: () => void }) {
+  const [v, setV] = useState<Fighter>({ ...f, traits_tr: [0, 1, 2].map((i) => f.traits_tr[i] ?? ""), traits_en: [0, 1, 2].map((i) => f.traits_en[i] ?? "") });
+  const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const set = (p: Partial<Fighter>) => setV((x) => ({ ...x, ...p }));
+  const setTrait = (k: "traits_tr" | "traits_en", i: number, t: string) => setV((x) => ({ ...x, [k]: x[k].map((o, n) => (n === i ? t : o)) }));
+  const setStat = (k: FStat, n: number) => setV((x) => ({ ...x, stats: { ...x.stats, [k]: Math.max(1, Math.min(100, Math.round(n) || 1)) } }));
+  async function save() {
+    setBusy(true); setMsg("");
+    try {
+      const r = await call<{ id: number; replaced: string | null }>("admin_fighter_save", { fid: v.id, d: v, is_active: v.active });
+      if (r.replaced) await sb.storage.from("site").remove([r.replaced]);
+      done();
+    } catch (e) { setMsg((e as Error).message === "fighter" ? "Eksik ya da hatalı alan var: iki dilde isim gerekli, puanlar 1–100 arası olmalı." : (e as Error).message); }
+    finally { setBusy(false); }
+  }
+  async function close() {
+    // A photo uploaded here but never saved is removed again.
+    if (v.image && v.image !== f.image) await sb.storage.from("site").remove([v.image]).catch(() => {});
+    done();
+  }
+  return (
+    <section className="g-panel space-y-5 px-4 pt-4 sm:px-5" style={{ boxShadow: "inset 0 0 0 1px #f0b429" }}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-bold">{f.id ? f.name_tr : "Yeni karakter"}</p>
+        <Toggle on={v.active} onChange={(active) => set({ active })} label="Yayında" />
+      </div>
+      <Field label="Fotoğraf">
+        <ImageField sb={sb} prefix="fighters" value={v.image} onChange={(image) => set({ image })} portrait
+          hint="Dikey (3:4) bir portre en iyi sonucu verir; yüz üst yarıda olsun. JPG, PNG ya da WebP. Kaydet'e basınca yayına girer." />
+      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="İsim · Türkçe"><Input value={v.name_tr} maxLength={60} onChange={(e) => set({ name_tr: e.target.value })} /></Field>
+        <Field label="Name · English"><Input value={v.name_en} maxLength={60} onChange={(e) => set({ name_en: e.target.value })} /></Field>
+        <Field label="Unvan · Türkçe"><Input value={v.title_tr} maxLength={80} placeholder="ör. Gök gürültüsü tanrısı" onChange={(e) => set({ title_tr: e.target.value })} /></Field>
+        <Field label="Title · English"><Input value={v.title_en} maxLength={80} placeholder="e.g. God of Thunder" onChange={(e) => set({ title_en: e.target.value })} /></Field>
+      </div>
+      <div>
+        <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Özellik puanları · 1–100 · toplam {ftotal(v)}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {FSTATS.map(([k, label]) => (
+            <label key={k} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+              <span className="w-24 shrink-0 text-sm font-semibold">{label}</span>
+              <input type="range" min={1} max={100} value={v.stats[k]} onChange={(e) => setStat(k, Number(e.target.value))} className="min-w-0 flex-1 accent-[#f0b429]" aria-label={label} />
+              <input type="number" min={1} max={100} value={v.stats[k]} onChange={(e) => setStat(k, Number(e.target.value))} className="w-14 rounded-md bg-black/40 px-2 py-1 text-right text-sm tabular-nums" aria-label={`${label} puanı`} />
+            </label>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">Güçlü yönleri · kartta görünür (en fazla 3)</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="contents">
+              <Input placeholder={`${i + 1}. özellik (Türkçe)`} maxLength={80} value={v.traits_tr[i]} onChange={(e) => setTrait("traits_tr", i, e.target.value)} />
+              <Input placeholder={`Strength ${i + 1} (English)`} maxLength={80} value={v.traits_en[i]} onChange={(e) => setTrait("traits_en", i, e.target.value)} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <SaveBar>
+        <button type="button" className="btn btn-gold flex-1 sm:flex-none" onClick={save} disabled={busy}>{busy ? "…" : "Kaydet"}</button>
+        <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-semibold text-soft" onClick={close}>Kapat</button>
+        {msg && <p className="w-full text-sm text-ember">{msg}</p>}
+      </SaveBar>
+    </section>
+  );
 }

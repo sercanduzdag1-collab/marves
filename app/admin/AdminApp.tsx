@@ -5,7 +5,7 @@ import { createClient, type Session } from "@supabase/supabase-js";
 export type SB = ReturnType<typeof makeClient>;
 const makeClient = () => createClient(SUPABASE_URL, SUPABASE_KEY);
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
-import { Banned, dropOld, ImageField, MfaGate, ModeItemsTab, StatsTab, TriviaTab } from "./Extra";
+import { Banned, dropOld, FightersTab, ImageField, MfaGate, ModeItemsTab, StatsTab, TriviaTab } from "./Extra";
 import { Area, Chip, Field, Input, SaveBar, Toggle } from "./ui";
 
 /**
@@ -115,7 +115,7 @@ function Panel({ sb }: { sb: SB }) {
           {tab === "players" && <><Players call={call} /><Banned call={call} /></>}
           {tab === "trivia" && <TriviaTab call={call} sb={sb} />}
           {tab === "mystery" && <ModeItemsTab key="mystery" call={call} mode="mystery" />}
-          {tab === "battle" && <ModeItemsTab key="battle" call={call} mode="battle" />}
+          {tab === "battle" && <FightersTab call={call} sb={sb} />}
           {tab === "stats" && <StatsTab call={call} />}
         </>
       )}
