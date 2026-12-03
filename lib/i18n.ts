@@ -165,7 +165,7 @@ const tr = {
     result: "Maç sonucu", grade: "Derece", accuracy: "İsabet", correct: "Doğru", secs: "Süre", streakBest: "En uzun seri",
     record: "Yeni rekor", rank: (r: number) => `Sıralamada ${r}.`, again: "Tekrar oyna", back: "Modlar", start: "Başla",
     challenge: "Meydan oku", copied: "Bağlantı kopyalandı", vs: (n: string, s: number) => `${n} sana meydan okudu: ${s} puan. Aynı 10 turu oyna ve geç.`,
-    outcome: { win: "Kazandın", loss: "Kaybettin", draw: "Berabere" }, rival: "Rakip", you: "Sen", records: "Mod rekorları", plays: (n: number) => `${n} oyun`,
+    outcome: { win: "Kazandın", loss: "Kaybettin", draw: "Berabere" }, rival: "Rakip", you: "Sen", records: "Mod rekorları", predictLead: "Doomsday hakkında 12 soru. Film çıkınca kim haklı çıkacak?", daysLeft: (n: number) => `${n} gün kaldı`, hoursLeft: (n: number) => `${n} saat kaldı`, plays: (n: number) => `${n} oyun`,
     busy: "Şu an çok yoğun, birazdan tekrar dene.", lost: "Bağlantı koptu; maç sona erdi.", gone: "Bu meydan okuma artık açık değil.",
   },
   profile: {
@@ -345,7 +345,7 @@ const en: typeof tr = {
     result: "Match result", grade: "Grade", accuracy: "Accuracy", correct: "Right", secs: "Time", streakBest: "Longest streak",
     record: "New record", rank: (r: number) => `Ranked #${r}`, again: "Play again", back: "Modes", start: "Start",
     challenge: "Challenge", copied: "Link copied", vs: (n: string, s: number) => `${n} challenged you: ${s} points. Play the same 10 rounds and beat it.`,
-    outcome: { win: "You win", loss: "You lose", draw: "Draw" }, rival: "Rival", you: "You", records: "Mode records", plays: (n: number) => (n === 1 ? "1 game" : `${n} games`),
+    outcome: { win: "You win", loss: "You lose", draw: "Draw" }, rival: "Rival", you: "You", records: "Mode records", predictLead: "12 questions about Doomsday. Who will call it right?", daysLeft: (n: number) => (n === 1 ? "1 day left" : `${n} days left`), hoursLeft: (n: number) => (n === 1 ? "1 hour left" : `${n} hours left`), plays: (n: number) => (n === 1 ? "1 game" : `${n} games`),
     busy: "Very busy right now, try again shortly.", lost: "Connection lost; the match has ended.", gone: "This challenge is no longer open.",
   },
   profile: {

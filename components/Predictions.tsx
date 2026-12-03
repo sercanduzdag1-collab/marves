@@ -125,7 +125,7 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
                   return (
                     <button key={o.id} type="button" disabled={locked || saving === q.id} onClick={() => pick(q.id, o.id)} aria-pressed={on}
                       className={`opt text-sm ${isRight ? "opt-right" : wrongMine ? "opt-wrong" : on ? "opt-picked" : ""}`}>
-                      <span className="hex grid size-6 shrink-0 place-items-center bg-black/40">{(on || isRight) && <span className="hex size-3.5 bg-gold" />}</span>
+                      <span className={`grid size-6 shrink-0 place-items-center rounded-full ${on || isRight ? "bg-white text-[#0b2a5c]" : "bg-black/30 shadow-[inset_0_0_0_1.5px_rgb(207_228_255/0.45)]"}`}>{(on || isRight) && <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3.5 8.5l3 3 6-7" /></svg>}</span>
                       <span className="min-w-0">{o[locale]}</span>
                     </button>
                   );

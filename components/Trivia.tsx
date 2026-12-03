@@ -175,9 +175,9 @@ export function Trivia({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div key={q.n} className={`plate slash rise relative overflow-hidden p-6 sm:p-8 ${picked !== null && right !== null && picked !== right ? "shake" : ""} ${late ? "border-ember/40" : "plate-glow"}`}>
+      <div key={q.n} style={{ "--accent": late ? "#e5484d" : "#3d8bff" } as React.CSSProperties} className={`g-panel g-panel-accent rise relative overflow-hidden p-5 sm:p-7 ${picked !== null && right !== null && picked !== right ? "shake" : ""}`}>
         <div className="absolute inset-x-0 top-0 h-1 bg-white/5">
-          <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-ember" : "bg-doom"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
+          <div key={`${q.n}-bar`} className={`timer-bar h-full ${late ? "bg-[#e5484d]" : "bg-[#3d8bff]"}`} style={{ animationDuration: `${TIME}s`, animationPlayState: busy ? "paused" : "running" }} />
         </div>
         {q.img && (
           // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
