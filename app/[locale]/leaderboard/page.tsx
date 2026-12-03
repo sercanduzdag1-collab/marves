@@ -15,14 +15,14 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
   if (!isLocale(locale)) notFound();
   const d = DICT[locale].board;
   const top = (m: string) => rpc<Row[]>("mode_top", { m, n: 50 }).catch(() => []);
-  const [daily, trivia, predict, doomsday, mystery, battle] = await Promise.all([
-    rpc<Row[]>("daily_top", { n: 50 }).catch(() => []), rpc<Row[]>("trivia_top", { n: 50 }).catch(() => []), rpc<Row[]>("pred_board", { n: 50 }).catch(() => []),
+  const [trivia, predict, doomsday, mystery, battle] = await Promise.all([
+    rpc<Row[]>("trivia_top", { n: 50 }).catch(() => []), rpc<Row[]>("pred_board", { n: 50 }).catch(() => []),
     top("doomsday"), top("mystery"), top("battle"),
   ]);
   return (
     <div className="mx-auto max-w-3xl pt-8 pb-10 sm:pt-12">
       <h1 className="display ink rise mb-6 text-[clamp(3rem,10vw,6rem)] text-white">{d.title}</h1>
-      <Leaderboard locale={locale} boards={{ daily: daily ?? [], trivia: trivia ?? [], predict: predict ?? [], doomsday: doomsday ?? [], mystery: mystery ?? [], battle: battle ?? [] }} />
+      <Leaderboard locale={locale} boards={{ trivia: trivia ?? [], predict: predict ?? [], doomsday: doomsday ?? [], mystery: mystery ?? [], battle: battle ?? [] }} />
     </div>
   );
 }

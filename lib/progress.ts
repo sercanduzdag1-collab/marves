@@ -28,9 +28,9 @@ export function tierOf(xp: number) {
 
 type Badge = { id: string; icon: string; tr: [string, string]; en: [string, string]; ok: (s: Stats) => boolean };
 export const BADGES: Badge[] = [
-  { id: "day1", icon: "📅", tr: ["İlk görev", "Bir günlük seti bitir"], en: ["First mission", "Finish a daily set"], ok: (s) => s.daily_days >= 1 },
-  { id: "day7", icon: "🗓️", tr: ["Müdavim", "7 gün günlük oyna"], en: ["Regular", "Play 7 daily sets"], ok: (s) => s.daily_days >= 7 },
-  { id: "perfect1", icon: "⭐", tr: ["Kusursuz", "Bir günde 5/5"], en: ["Flawless", "5/5 in a day"], ok: (s) => s.daily_perfect >= 1 },
+  { id: "modes10", icon: "🎯", tr: ["İlk zafer", "Modlarda 10 doğru"], en: ["First win", "10 right in the modes"], ok: (s) => (s.mode_right ?? 0) >= 10 },
+  { id: "modes50", icon: "🛡️", tr: ["Usta", "Modlarda 50 doğru"], en: ["Expert", "50 right in the modes"], ok: (s) => (s.mode_right ?? 0) >= 50 },
+  { id: "modes150", icon: "⭐", tr: ["Efsane", "Modlarda 150 doğru"], en: ["Legend", "150 right in the modes"], ok: (s) => (s.mode_right ?? 0) >= 150 },
   { id: "run10", icon: "⚡", tr: ["Kıvılcım", "Sonsuz'da 10 doğru"], en: ["Spark", "10 right in Endless"], ok: (s) => (s.trivia_answered ?? 0) >= 10 },
   { id: "run25", icon: "🔥", tr: ["Alev", "Sonsuz'da 25 doğru"], en: ["Blaze", "25 right in Endless"], ok: (s) => (s.trivia_answered ?? 0) >= 25 },
   { id: "pickAll", icon: "👁️", tr: ["Tam kâhin", "Tüm soruları tahmin et"], en: ["Full seer", "Call every question"], ok: (s) => s.pred_total > 0 && s.picks >= s.pred_total },

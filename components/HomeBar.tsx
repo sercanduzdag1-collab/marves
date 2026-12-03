@@ -27,7 +27,6 @@ export function HomeBar({ locale }: { locale: Locale }) {
         <span className="block truncate font-bold">{player.nick}</span>
         <span className="block text-[0.65rem] font-extrabold uppercase tracking-wider text-gold">{t ? tierName(t.tier, locale) : D.profile.title} ▸</span>
       </span>
-      {p && p.daily_streak > 0 && <span className="tone-gold px-2.5 py-1 text-xs font-extrabold [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">🔥 {p.daily_streak}</span>}
     </Link>
   );
 }

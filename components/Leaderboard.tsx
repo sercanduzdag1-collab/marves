@@ -5,18 +5,18 @@ import { usePlayer } from "@/lib/player";
 
 /** Three boards behind tabs; the top three on a podium, the rest in a list; your own row lit. */
 type Row = { nickname: string; score: number; correct?: number; answered?: number; streak?: number; plays?: number };
-type Tab = "daily" | "doomsday" | "mystery" | "trivia" | "battle" | "predict";
+type Tab = "doomsday" | "mystery" | "trivia" | "battle" | "predict";
 
 export function Leaderboard({ locale, boards }: { locale: Locale; boards: Record<Tab, Row[]> }) {
   const d = DICT[locale].board, g = DICT[locale].game;
   const { player } = usePlayer();
-  const [tab, setTab] = useState<Tab>(boards.daily.length ? "daily" : "trivia");
+  const [tab, setTab] = useState<Tab>("doomsday");
   const rows = boards[tab];
   const me = (n: string) => !!player && n.toLocaleLowerCase(locale) === player.nick.toLocaleLowerCase(locale);
   const total: Partial<Record<Tab, number>> = { doomsday: 10, mystery: 5, battle: 10 };
-  const detail = (r: Row) => tab === "trivia" ? `${r.answered} ${d.answers}` : tab === "daily" ? `${r.correct}/5${r.streak && r.streak > 1 ? ` · 🔥${r.streak}` : ""}` : total[tab] ? `${r.correct}/${total[tab]}` : `${r.correct} ${d.answers}`;
+  const detail = (r: Row) => tab === "trivia" ? `${r.answered} ${d.answers}` : total[tab] ? `${r.correct}/${total[tab]}` : `${r.correct} ${d.answers}`;
   const empty = tab === "predict" ? d.pending : d.empty;
-  const tabs: [Tab, string][] = [["daily", d.daily], ["doomsday", "Doomsday"], ["mystery", "Mystery"], ["trivia", d.trivia], ["battle", "Battle"], ["predict", d.predict]];
+  const tabs: [Tab, string][] = [["doomsday", "Doomsday"], ["mystery", "Mystery"], ["trivia", d.trivia], ["battle", "Battle"], ["predict", d.predict]];
   const podium = rows.slice(0, 3);
   const order = [1, 0, 2].filter((i) => podium[i]);
   return (

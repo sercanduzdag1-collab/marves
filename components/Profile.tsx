@@ -78,7 +78,7 @@ export function Profile({ locale }: { locale: Locale }) {
         <>
           <div className="mt-6 grid grid-cols-3 gap-3">
             {stat(D.home.stat[1], p.trivia_best ?? "—")}
-            {stat(D.home.stat[0], p.daily_streak, undefined, "t-cyan")}
+            {stat(D.game.correct, p.mode_right ?? 0, undefined, "t-cyan")}
             {stat(D.nav.predict, `${p.picks}/${p.pred_total}`, undefined, "t-pink")}
           </div>
 

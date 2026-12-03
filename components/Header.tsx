@@ -8,7 +8,7 @@ export function Header({ locale }: { locale: Locale }) {
   const d = DICT[locale];
   const path = usePathname() ?? "";
   const other = locale === "tr" ? "en" : "tr";
-  const links = [["predict", d.nav.predict], ["daily", d.nav.daily], ["play", d.nav.play], ["leaderboard", d.nav.board]] as const;
+  const links = [["play", d.nav.play], ["predict", d.nav.predict], ["leaderboard", d.nav.board]] as const;
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0d14]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
@@ -30,7 +30,7 @@ export function Header({ locale }: { locale: Locale }) {
     </header>
       {/* Phones: an app-style tab bar at the bottom (outside the header, whose blur would trap it). */}
       <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#0a0d14]/95 shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.8)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
-        {([["", locale === "tr" ? "Ana" : "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], ["predict", d.nav.predict, "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3"], ["play", d.nav.play, "M7 5v14l12-7z"], ["daily", d.nav.daily, "M4 7h16M4 7v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M4 7l1-3h14l1 3M9 12h6M9 16h4"], ["leaderboard", d.nav.board, "M5 20V10m7 10V4m7 16v-7"]] as const).map(([slug, label, icon]) => {
+        {([["", locale === "tr" ? "Ana" : "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], ["predict", d.nav.predict, "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3"], ["play", d.nav.play, "M7 5v14l12-7z"], ["profile", d.extra.profile, "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1.2-3.6 4.3-5.5 8-5.5s6.8 1.9 8 5.5"], ["leaderboard", d.nav.board, "M5 20V10m7 10V4m7 16v-7"]] as const).map(([slug, label, icon]) => {
           const href = slug ? `/${locale}/${slug}` : `/${locale}`;
           const on = slug ? path.startsWith(href) : path === href;
           // The middle tab is the game's big play button, raised above the bar.
