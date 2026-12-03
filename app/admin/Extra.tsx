@@ -174,7 +174,7 @@ function ModeItemEditor({ q, mode, call, done }: { q: MItem; mode: "mystery" | "
   async function save() {
     setBusy(true); setMsg("");
     try { await call("admin_mode_item_save", { iid: v.id, m: mode, d: v.data, ans: v.answer, is_active: v.active }); done(); }
-    catch (e) { setMsg((e as Error).message === "item" ? (mode === "mystery" ? "Eksik alan var: iki dilde dört ipucu ve dört cevap gerekli." : "Eksik alan var: iki dilde soru ve iki taraf gerekli.") : (e as Error).message); }
+    catch (e) { setMsg((e as Error).message === "item" ? (mode === "mystery" ? "Eksik alan var: iki dilde dört ipucu ve en az bir dilde dört cevap gerekli." : "Eksik alan var: iki dilde soru ve en az bir dilde iki taraf gerekli.") : (e as Error).message); }
     finally { setBusy(false); }
   }
   return (
@@ -220,7 +220,7 @@ function ModeItemEditor({ q, mode, call, done }: { q: MItem; mode: "mystery" | "
                 </div>
                 <div className="space-y-2">
                   <Input placeholder={`${i + 1}. (Türkçe)`} value={v.data.opts_tr[i] ?? ""} onChange={(e) => setAt("opts_tr", i, e.target.value)} />
-                  <Input placeholder={`${i + 1}. (English)`} value={v.data.opts_en[i] ?? ""} onChange={(e) => setAt("opts_en", i, e.target.value)} />
+                  <Input placeholder={`${i + 1}. (English) · boşsa Türkçesi`} value={v.data.opts_en[i] ?? ""} onChange={(e) => setAt("opts_en", i, e.target.value)} />
                 </div>
               </div>
             );
@@ -294,7 +294,7 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
     setBusy(true); setMsg("");
     try { await call("admin_trivia_save", { qid: v.id, d: 2, tr: v.q_tr, en: v.q_en, otr: v.opts_tr, oen: v.opts_en, ans: v.answer, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}),
       ...(v.category || q.category || v.fact_tr || q.fact_tr || v.fact_en || q.fact_en ? { cat: v.category || null, ftr: v.fact_tr ?? null, fen: v.fact_en ?? null } : {}) }); await dropOld(sb, q.image, v.image); done(); }
-    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve dört seçenek gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message === "category" ? "Geçersiz kategori." : (e as Error).message); }
+    catch (e) { setMsg((e as Error).message === "trivia" ? "Eksik alan var: iki dilde soru ve her seçenek için en az bir dilde metin gerekli." : (e as Error).message === "image" ? "Fotoğraf adresi geçersiz; yeniden yükleyin." : (e as Error).message === "category" ? "Geçersiz kategori." : (e as Error).message); }
     finally { setBusy(false); }
   }
   return (
@@ -320,7 +320,7 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
                 </div>
                 <div className="space-y-2">
                   <Input placeholder={`Seçenek ${i + 1} (Türkçe)`} value={v.opts_tr[i]} onChange={(e) => setOpt("opts_tr", i, e.target.value)} />
-                  <Input placeholder={`Option ${i + 1} (English)`} value={v.opts_en[i]} onChange={(e) => setOpt("opts_en", i, e.target.value)} />
+                  <Input placeholder={`Option ${i + 1} (English) · boşsa Türkçesi`} value={v.opts_en[i]} onChange={(e) => setOpt("opts_en", i, e.target.value)} />
                 </div>
               </div>
             );
@@ -486,7 +486,7 @@ function FighterEditor({ f, call, sb, done }: { f: Fighter; call: Call; sb: SB; 
       const r = await call<{ id: number; replaced: string | null }>("admin_fighter_save", { fid: v.id, d: v, is_active: v.active });
       if (r.replaced) await sb.storage.from("site").remove([r.replaced]);
       done();
-    } catch (e) { setMsg((e as Error).message === "fighter" ? "Eksik ya da hatalı alan var: iki dilde isim gerekli, puanlar 1–100 arası olmalı." : (e as Error).message); }
+    } catch (e) { setMsg((e as Error).message === "fighter" ? "Eksik ya da hatalı alan var: en az bir dilde isim gerekli, puanlar 1–100 arası olmalı." : (e as Error).message); }
     finally { setBusy(false); }
   }
   async function close() {
@@ -506,7 +506,7 @@ function FighterEditor({ f, call, sb, done }: { f: Fighter; call: Call; sb: SB; 
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="İsim · Türkçe"><Input value={v.name_tr} maxLength={60} onChange={(e) => set({ name_tr: e.target.value })} /></Field>
-        <Field label="Name · English"><Input value={v.name_en} maxLength={60} onChange={(e) => set({ name_en: e.target.value })} /></Field>
+        <Field label="Name · English (boşsa Türkçesi)"><Input value={v.name_en} maxLength={60} onChange={(e) => set({ name_en: e.target.value })} /></Field>
         <Field label="Unvan · Türkçe"><Input value={v.title_tr} maxLength={80} placeholder="ör. Gök gürültüsü tanrısı" onChange={(e) => set({ title_tr: e.target.value })} /></Field>
         <Field label="Title · English"><Input value={v.title_en} maxLength={80} placeholder="e.g. God of Thunder" onChange={(e) => set({ title_en: e.target.value })} /></Field>
       </div>

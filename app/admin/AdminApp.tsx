@@ -178,7 +178,7 @@ function QuestionEditor({ q, call, reload, sb, open, onToggle }: { q: Q; call: C
       await call("admin_save_question", { qid: v.id, pos: v.position, tr: v.q_tr, en: v.q_en, opts: v.options, is_active: v.active, ...(v.image || q.image ? { img: v.image ?? null } : {}) });
       await dropOld(sb, q.image ?? null, v.image ?? null);
       setMsg("Kaydedildi ✓"); reload();
-    } catch (e) { setMsg((e as Error).message === "options" ? "Her seçeneğin Türkçe ve İngilizce metni olmalı (2–8 seçenek)." : (e as Error).message === "text" ? "Soru metni boş olamaz." : (e as Error).message); }
+    } catch (e) { setMsg((e as Error).message === "options" ? "Her seçeneğe en az bir dilde metin yazın (2–8 seçenek)." : (e as Error).message === "text" ? "Soru metni boş olamaz." : (e as Error).message); }
     finally { setBusy(false); }
   };
   const setAnswer = async (option: string | null) => {
@@ -236,7 +236,7 @@ function QuestionEditor({ q, call, reload, sb, open, onToggle }: { q: Q; call: C
                     </div>
                     <div className="space-y-2">
                       <Input placeholder="Seçenek (Türkçe)" value={o.tr} onChange={(e) => setOpt(i, { tr: e.target.value })} />
-                      <Input placeholder="Option (English)" value={o.en} onChange={(e) => setOpt(i, { en: e.target.value })} />
+                      <Input placeholder="Option (English) · boşsa Türkçesi kullanılır" value={o.en} onChange={(e) => setOpt(i, { en: e.target.value })} />
                     </div>
                   </div>
                 );
