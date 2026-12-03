@@ -48,14 +48,14 @@
 }
 
 html, body { overflow-x: clip; }
-html { background: #0a0808; }
+html { background: #07090d; }
 body {
   color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh;
   background:
-    radial-gradient(900px 560px at 12% 4%, rgb(236 29 36 / 0.42), transparent 60%),
-    radial-gradient(760px 520px at 92% 18%, rgb(236 29 36 / 0.18), transparent 62%),
-    radial-gradient(1000px 700px at 50% 112%, rgb(150 12 18 / 0.45), transparent 62%),
-    linear-gradient(180deg, #160c0c 0%, #0a0808 100%);
+    radial-gradient(900px 560px at 10% 0%, rgb(40 70 140 / 0.28), transparent 62%),
+    radial-gradient(760px 520px at 95% 12%, rgb(150 20 30 / 0.16), transparent 62%),
+    radial-gradient(1000px 700px at 50% 115%, rgb(30 40 90 / 0.35), transparent 62%),
+    linear-gradient(180deg, #0b0f17 0%, #07090d 100%);
   background-attachment: fixed;
 }
 /* Stars: three layers of dots, gently twinkling. */
@@ -96,8 +96,8 @@ body::before {
 /* ── Panels: dark violet glass with cut corners and a lit edge ─────────────────────────────────────────────────── */
 .plate, .panel, .panel-red, .panel-yellow {
   position: relative;
-  background: linear-gradient(160deg, rgb(40 30 30 / 0.9), rgb(16 12 12 / 0.96));
-  box-shadow: inset 0 0 0 1.5px rgb(236 29 36 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 24px 50px -24px rgb(0 0 0 / 0.85);
+  background: linear-gradient(160deg, rgb(26 31 42 / 0.92), rgb(11 14 20 / 0.97));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 50px -24px rgb(0 0 0 / 0.85);
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 }
 .plate-glow { box-shadow: inset 0 0 0 1.5px rgb(255 209 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.15), inset 0 0 40px -10px rgb(255 204 0 / 0.3); }
@@ -236,3 +236,55 @@ body::before {
 }
 @keyframes holo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .holo::before { animation: none; } }
+
+/* ── Game modes: dark cards, one accent each (set as --accent) ─────────────────────────────────────────────────── */
+.mode-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; min-height: 15.5rem;
+  border-radius: 18px; background: #0b0e14; color: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 20px 40px -24px rgb(0 0 0 / 0.9);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.mode-card > * { z-index: 1; }
+.mode-card > svg, .mode-card > span:first-of-type { z-index: 0; }
+.mode-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 24px 44px -22px color-mix(in srgb, var(--accent) 55%, #000); }
+.mode-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (min-width: 640px) { .mode-card { min-height: 17rem; } }
+.mode-tag { border-radius: 6px; padding: .3rem .6rem; font-size: .72rem; font-weight: 700; color: #fff; background: color-mix(in srgb, var(--accent) 80%, #000); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); }
+.mode-go {
+  display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: 999px; color: #fff;
+  background: color-mix(in srgb, var(--accent) 22%, #0b0e14); box-shadow: inset 0 0 0 1.5px var(--accent);
+  transition: background .2s ease, transform .2s ease;
+}
+.mode-card:hover .mode-go { background: var(--accent); transform: translateX(2px); }
+
+/* Game screens. */
+.g-panel { position: relative; border-radius: 18px; background: linear-gradient(180deg, #121722, #0c1018); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 24px 50px -28px rgb(0 0 0 / .9); }
+.g-panel-accent { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 24px 50px -28px rgb(0 0 0 / .9); }
+.g-chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .3rem .7rem; font-size: .72rem; font-weight: 700; background: rgb(255 255 255 / .07); color: rgb(255 255 255 / .8); }
+.g-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; border-radius: 12px; padding: .75rem 1.4rem; font-weight: 800; letter-spacing: .01em; transition: transform .15s ease, filter .2s ease, background .2s; }
+.g-btn:active { transform: scale(.98); }
+.g-btn:disabled { opacity: .45; pointer-events: none; }
+.g-btn-main { background: var(--accent); color: #fff; box-shadow: 0 10px 24px -12px var(--accent); }
+.g-btn-main:hover { filter: brightness(1.1); }
+.g-btn-soft { background: rgb(255 255 255 / .07); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.g-btn-soft:hover { background: rgb(255 255 255 / .12); }
+/* Answers: blue buttons with a lettered key; green when right, red when wrong. */
+.choice {
+  display: flex; align-items: center; gap: .85rem; width: 100%; min-height: 3.5rem; text-align: left; font-weight: 700; color: #fff;
+  border-radius: 14px; padding: .8rem 1rem; background: linear-gradient(180deg, #1b3f86, #12305f);
+  box-shadow: inset 0 0 0 1px rgb(124 182 255 / .35), inset 0 1px 0 rgb(255 255 255 / .12);
+  transition: transform .12s ease, box-shadow .15s ease, background .15s ease, opacity .2s;
+}
+.choice:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px #7cb6ff, 0 0 20px -6px rgb(61 139 255 / .8); transform: translateY(-1px); }
+.choice:disabled { cursor: default; }
+.choice-key { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 9px; font-weight: 900; font-size: .9rem; background: rgb(0 0 0 / .3); color: #cfe4ff; }
+.choice-right { background: linear-gradient(180deg, #23a35a, #17773f) !important; box-shadow: inset 0 0 0 1.5px #8ff0b5 !important; }
+.choice-wrong { background: linear-gradient(180deg, #c62f35, #8e1b20) !important; box-shadow: inset 0 0 0 1.5px #ff9b9b !important; }
+.choice-dim { opacity: .45; }
+.seg { height: 6px; flex: 1; border-radius: 99px; background: rgb(255 255 255 / .1); }
+.seg-on { background: var(--accent); }
+.seg-ok { background: #2fbf6b; }
+.seg-no { background: #e5484d; }
+.grade { font-family: var(--font-display); font-style: italic; font-weight: 900; line-height: .85; color: var(--accent); text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 50%, transparent); }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in .25s ease both; }

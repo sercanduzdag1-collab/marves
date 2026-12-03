@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
 import { mediaUrl } from "@/lib/media";
+import Link from "next/link";
 
 
 /**
@@ -34,7 +35,7 @@ export function Trivia({ locale }: { locale: Locale }) {
   const timer = useRef(0);
 
   // The result opens at the top, so the cover is seen whole.
-  useEffect(() => { if (phase === "end") window.scrollTo({ top: 0 }); }, [phase]);
+  useEffect(() => { if (phase === "end" || phase === "play") window.scrollTo({ top: 0 }); }, [phase]);
 
   const start = useCallback(async () => {
     if (!player) { ask(true); return; }
@@ -95,8 +96,9 @@ export function Trivia({ locale }: { locale: Locale }) {
   }, [phase, removed, answer, start, player]);
 
   if (phase === "intro" || phase === "loading") return (
-    <div className="mx-auto max-w-2xl pt-12 pb-10 text-center">
-      <p className="eyebrow text-doom">{d.eyebrow}</p>
+    <div className="mx-auto max-w-2xl pt-6 pb-10 text-center">
+      <div className="text-left"><Link href={`/${locale}/play`} className="text-sm font-semibold text-white/60 hover:text-white">‹ {D.game.back}</Link></div>
+      <p className="eyebrow mt-6 text-cyan">{d.eyebrow}</p>
       <h1 className="display ink mt-4 text-white text-[clamp(3rem,10vw,6.5rem)]">{d.title}</h1>
       <ul className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
         {d.rules.map(([a, b], k) => <li key={a} className={`panel px-2 py-4 ${["tone-gold", "tone-red", "tone-cyan"][k]}`}><span className="display block text-2xl sm:text-3xl">{a}</span><span className="mt-1 block text-xs font-semibold opacity-75">{b}</span></li>)}
@@ -127,12 +129,22 @@ export function Trivia({ locale }: { locale: Locale }) {
           </div>
         );
       })()}
+      {(() => {
+        const n = q ? q.n + (end.all ? 1 : 0) : 0;
+        const stats: [string, string][] = [[D.game.correct, String(n)], [D.game.streak, String(n)], [D.extra.combo, `×${(1 + Math.min(Math.floor(n / 5), 4) * 0.25).toLocaleString(locale)}`]];
+        return (
+          <dl className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-2">
+            {stats.map(([k, v]) => <div key={k} className="rounded-xl bg-white/[0.05] px-2 py-3"><dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-white/50">{k}</dt><dd className="tabular mt-1 text-xl font-extrabold">{v}</dd></div>)}
+          </dl>
+        );
+      })()}
       {!end.all && (end.rightText || end.timeUp) && (
         <p className="plate mx-auto mt-8 max-w-md px-5 py-4 text-sm text-soft">{end.timeUp ? d.timeUp : d.wrong} {end.rightText && <>{d.rightWas} <span className="font-bold text-ok">{end.rightText}</span></>}</p>
       )}
       {error && <p role="alert" className="mt-4 text-sm text-ember">{error}</p>}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button type="button" className="btn btn-doom" onClick={start}>{d.again}</button>
+        <Link href={`/${locale}/play`} className="btn btn-ghost">{D.game.back}</Link>
         {score > 0 && run && <ShareButton run={run} locale={locale} score={score} answered={q ? q.n + (end.all ? 1 : 0) : 0} />}
       </div>
     </div>
@@ -142,11 +154,16 @@ export function Trivia({ locale }: { locale: Locale }) {
   const opts = locale === "tr" ? q.opts_tr : q.opts_en;
   const late = left <= 5;
   return (
-    <div className="mx-auto max-w-2xl pt-8 pb-10">
+    <div className="mx-auto max-w-2xl pt-6 pb-10">
+      <div className="mb-3 flex items-center justify-between text-sm">
+        <Link href={`/${locale}/play`} className="font-semibold text-white/60 hover:text-white">‹ {D.game.back}</Link>
+        <span lang="en" className="text-xs font-bold uppercase tracking-[0.18em] text-cyan">{D.game.modes.survival.name}</span>
+      </div>
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow text-muted">{d.question}</p>
-          <p className="display tabular text-4xl">{String(q.n + 1).padStart(2, "0")}</p>
+          <p className="eyebrow text-muted">{D.game.streak}</p>
+          <p className="display tabular text-4xl">{q.n}</p>
+          <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white/45">{d.question} {q.n + 1}</p>
         </div>
         <div className="flex flex-col items-center gap-1.5">
           {q.combo && q.combo > 1 && <span key={q.combo} className="pop tone-violet px-3 py-1 text-xs font-black italic uppercase tracking-wider [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">{D.extra.combo} ×{q.combo.toLocaleString(locale)}</span>}

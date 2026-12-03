@@ -3,102 +3,41 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
-import { Bolt } from "./Bolt";
 
-/**
- * The lobby, laid out like a game's: today's daily set as the featured mission, the other two games as cards beside it.
- * Each shows where this player stands (from this device's nickname).
- */
-type Img = { daily: string | null; predict: string | null; play: string | null };
-type Slug = keyof Img;
-const ICONS: Record<Slug, string> = {
-  daily: "M8 2v3M16 2v3M3.5 9h17M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5zM9 14l2 2 4-4",
-  predict: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
-  play: "M8 5.5v13l10.5-6.5z",
-};
-
-/** Time until the next daily set: a new day starts at midnight in Istanbul (21:00 UTC). */
-function useNextDaily(on: boolean) {
-  const [left, setLeft] = useState("");
-  useEffect(() => {
-    if (!on) return;
-    const tick = () => {
-      const now = new Date(), next = new Date(now);
-      next.setUTCHours(21, 0, 0, 0);
-      if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
-      const m = Math.ceil((next.getTime() - now.getTime()) / 60000);
-      setLeft(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
-    };
-    tick(); const t = setInterval(tick, 30000); return () => clearInterval(t);
-  }, [on]);
-  return left;
-}
-
-function Photo({ src }: { src: string | null }) {
-  if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
-  return <img src={src} alt="" className="pointer-events-none absolute inset-0 size-full object-cover opacity-35 mix-blend-luminosity transition-[opacity,transform] duration-500 group-hover:scale-105 group-hover:opacity-50" />;
-}
-const Icon = ({ slug, big }: { slug: Slug; big?: boolean }) => (
-  <span className={`hex grid shrink-0 place-items-center bg-black/35 shadow-inner ${big ? "size-12" : "size-10"}`}>
-    <svg viewBox="0 0 24 24" className={big ? "size-6" : "size-5"} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[slug]} /></svg>
-  </span>
-);
-
-export function ModeTiles({ locale, img, total }: { locale: Locale; img: Img; total: number }) {
-  const d = DICT[locale].home;
+/** Below the four modes: the daily set and the film predictions, as two slim rows with where this player stands. */
+export function ModeTiles({ locale, total }: { locale: Locale; total: number }) {
+  const D = DICT[locale], d = D.home, g = D.game;
   const { player } = usePlayer();
-  const [daily, setDaily] = useState<{ streak: number; played: { correct: number } | null } | null>(null);
+  const [daily, setDaily] = useState<{ played: { correct: number } | null } | null>(null);
   const [picks, setPicks] = useState<number | null>(null);
   useEffect(() => {
     if (!player) { setDaily(null); setPicks(null); return; }
-    post<{ streak: number; played: { correct: number } | null }>("/api/daily/me", player).then(setDaily).catch(() => {});
+    post<{ played: { correct: number } | null }>("/api/daily/me", player).then(setDaily).catch(() => {});
     post<{ picks: Record<string, string> }>("/api/predict/mine", player).then((m) => setPicks(Object.keys(m.picks ?? {}).length)).catch(() => {});
   }, [player]);
-  const done = !!daily?.played;
-  const next = useNextDaily(done);
-
-  const side = [
-    { slug: "predict" as const, tone: "tone-violet", bolt: ["#fff6b0", "#ffd100"], t: d.predict, status: d.picks(picks ?? 0, total) },
-    { slug: "play" as const, tone: "tone-cyan", bolt: ["#ffffff", "#2f8cff"], t: d.play, status: d.best },
+  const rows = [
+    { href: "daily", t: g.dailyLink, status: daily?.played ? d.dailyDone(daily.played.correct) : d.dailyReady, color: "#3d8bff",
+      icon: "M8 2v3M16 2v3M3.5 9h17M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z" },
+    { href: "predict", t: g.predictLink, status: d.picks(picks ?? 0, total), color: "#f0b429",
+      icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" },
   ];
-
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-      {/* Featured: today's mission. */}
-      <Link href={`/${locale}/daily`} className="plate streaks rise group tone-gold relative col-span-2 flex min-h-[14rem] flex-col overflow-hidden p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-7 md:row-span-2 md:min-h-[26rem]">
-        <Photo src={img.daily} />
-        <span className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-white/30 blur-3xl" />
-        <Bolt className="zap pointer-events-none absolute -right-2 -top-6 h-52 w-16 rotate-12 opacity-90 sm:h-72 sm:w-24" color="#fff" glow="#ff6a00" />
-        <div className="relative flex items-center gap-3">
-          <Icon slug="daily" big />
-          <span className="bg-black px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-[0.2em] text-gold [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">{d.today}</span>
-        </div>
-        <div className="relative mt-auto pt-6">
-          <p className="display ink text-6xl text-white sm:text-7xl">{d.daily[0]}</p>
-          <p className="mt-2 max-w-xs text-sm font-semibold opacity-90">{d.daily[1]}</p>
-          <div className="mt-4 flex items-center justify-between gap-3 bg-black/30 py-2 pl-3 pr-2 [clip-path:polygon(8px_0,100%_0,100%_100%,0_100%,0_8px)]">
-            <span className="text-xs font-bold">{done ? `${d.dailyDone(daily!.played!.correct)}${next ? ` · ${d.next(next)}` : ""}` : d.dailyReady}</span>
-            <span className="btn btn-doom !px-5 !py-2 !text-sm">{d.go} ▸</span>
-          </div>
-        </div>
-      </Link>
-
-      {side.map((x, i) => (
-        <Link key={x.slug} href={`/${locale}/${x.slug}`} style={{ animationDelay: `${(i + 1) * 90}ms` }}
-          className={`plate streaks rise group relative flex min-h-[12.5rem] flex-col overflow-hidden p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-6 md:min-h-0 ${x.tone}`}>
-          <Photo src={img[x.slug]} />
-          <span className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-white/25 blur-3xl" />
-          <Bolt className="zap pointer-events-none absolute -right-3 -top-6 h-36 w-11 rotate-12 opacity-80 sm:h-48 sm:w-14" color={x.bolt[0]} glow={x.bolt[1]} />
-          <div className="relative"><Icon slug={x.slug} /></div>
-          <div className="relative mt-auto pt-4">
-            <p className="display t-gold text-[2.1rem] leading-none sm:text-5xl">{x.t[0]}</p>
-            <p className="mt-1.5 hidden text-sm font-semibold opacity-90 sm:block">{x.t[1]}</p>
-            <p className="mt-2 text-[0.7rem] font-bold leading-tight opacity-90">{x.status}</p>
-            <span className="btn btn-gold mt-3 w-full !px-3 !py-2 !text-sm">{d.go} ▸</span>
-          </div>
-        </Link>
-      ))}
+    <div>
+      <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-white/45">{g.more}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {rows.map((x) => (
+          <Link key={x.href} href={`/${locale}/${x.href}`} className="g-panel flex min-h-[4.5rem] items-center gap-3 px-4 py-3 transition-transform hover:-translate-y-0.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: `${x.color}26`, color: x.color }}>
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={x.icon} /></svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">{x.t[0]}</span>
+              <span className="block truncate text-xs text-white/55">{x.status}</span>
+            </span>
+            <span className="text-white/40" aria-hidden>›</span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

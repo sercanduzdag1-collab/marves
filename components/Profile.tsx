@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { DICT, type Locale } from "@/lib/i18n";
 import { post, usePlayer } from "@/lib/player";
 import { BADGES, badgeText, tierName, tierOf, xpOf } from "@/lib/progress";
+import { ACCENT } from "./ModeArt";
+import { MODES } from "./ModeGrid";
 
 /** The player's own card: rank, record, streak, predictions, badges and the recovery code. */
 type P = {
   nickname: string; since: string; trivia_best: number | null; trivia_answered: number | null; trivia_rank: number | null; trivia_players: number;
-  daily_streak: number; daily_days: number; daily_perfect: number; daily_recent: { day: string; correct: number | null }[]; picks: number; pred_total: number;
+  daily_streak: number; daily_days: number; daily_perfect: number; daily_recent: { day: string; correct: number | null }[]; picks: number; pred_total: number; mode_right?: number;
 };
+type Rec = { best: number; correct: number; streak: number; plays: number; wins: number; accuracy: number | null };
 
 export function Profile({ locale }: { locale: Locale }) {
   const D = DICT[locale], d = D.profile;
@@ -17,8 +20,10 @@ export function Profile({ locale }: { locale: Locale }) {
   const [p, setP] = useState<P | null>(null);
   const [failed, setFailed] = useState(false);
   const [showCode, setShowCode] = useState(false);
+  const [recs, setRecs] = useState<Record<string, Rec>>({});
   useEffect(() => {
     if (!player) return;
+    post<Record<string, Rec> | null>("/api/modes/me", player).then((x) => setRecs(x ?? {})).catch(() => {});
     post<P | null>("/api/profile", player).then((x) => (x ? setP(x) : setFailed(true))).catch(() => setFailed(true));
   }, [player]);
 
@@ -75,6 +80,26 @@ export function Profile({ locale }: { locale: Locale }) {
             {stat(D.home.stat[1], p.trivia_best ?? "—")}
             {stat(D.home.stat[0], p.daily_streak, undefined, "t-cyan")}
             {stat(D.nav.predict, `${p.picks}/${p.pred_total}`, undefined, "t-pink")}
+          </div>
+
+          {/* The best in each of the four modes. */}
+          <div className="g-panel mt-6 p-4 sm:p-5">
+            <p className="eyebrow text-[0.62rem] text-soft">{D.game.records}</p>
+            <ul className="mt-3 grid gap-2">
+              {MODES.map((m) => {
+                const r = recs[m];
+                return (
+                  <li key={m} className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5">
+                    <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: ACCENT[m] }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold">{D.game.modes[m].name}</span>
+                      <span className="block text-xs text-white/50">{r ? [D.game.plays(r.plays), r.accuracy != null ? `${D.game.accuracy} ${locale === "tr" ? `%${r.accuracy}` : `${r.accuracy}%`}` : null, r.streak ? `${D.game.streakBest} ${r.streak}` : null].filter(Boolean).join(" · ") : d.none}</span>
+                    </span>
+                    <span className="tabular text-lg font-extrabold">{r?.best || "—"}</span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
           {/* Badges to collect: earned ones lit, the rest shown as goals. */}

@@ -5,9 +5,9 @@ import type { Locale } from "./i18n";
  * a rank on a road of tiers, like a trophy road, and badges to collect. Every badge rests on totals or records
  * that only go up, so a badge once earned is never taken away.
  */
-export type Stats = { trivia_answered: number | null; daily_days: number; daily_perfect: number; picks: number; pred_total: number };
+export type Stats = { trivia_answered: number | null; daily_days: number; daily_perfect: number; picks: number; pred_total: number; mode_right?: number };
 
-export const xpOf = (s: Stats) => (s.trivia_answered ?? 0) * 4 + s.daily_days * 10 + s.daily_perfect * 10 + s.picks * 5;
+export const xpOf = (s: Stats) => (s.trivia_answered ?? 0) * 4 + s.daily_days * 10 + s.daily_perfect * 10 + s.picks * 5 + (s.mode_right ?? 0) * 4;
 
 export const TIERS: { at: number; tr: string; en: string; tone: string }[] = [
   { at: 0, tr: "Acemi", en: "Rookie", tone: "bg-white/15 text-white" },
