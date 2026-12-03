@@ -5,7 +5,7 @@ import { createClient, type Session } from "@supabase/supabase-js";
 export type SB = ReturnType<typeof makeClient>;
 const makeClient = () => createClient(SUPABASE_URL, SUPABASE_KEY);
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
-import { Banned, dropOld, ImageField, ImagesTab, MfaGate, StatsTab, TriviaTab } from "./Extra";
+import { Banned, dropOld, ImageField, MfaGate, ModeItemsTab, StatsTab, TriviaTab } from "./Extra";
 import { Area, Chip, Field, Input, SaveBar, Toggle } from "./ui";
 
 /**
@@ -15,7 +15,7 @@ import { Area, Chip, Field, Input, SaveBar, Toggle } from "./ui";
 type Opt = { id: string; tr: string; en: string };
 type Q = { id: string | null; position: number; q_tr: string; q_en: string; options: Opt[]; active: boolean; answer: string | null; counts: Record<string, number>; image?: string | null };
 type Overview = { state: { lock_at: string; revealed: boolean }; questions: Q[]; players: number; trivia: number };
-type PlayerRow = { nickname: string; created_at: string; trivia: number | null; picks: number };
+type PlayerRow = { nickname: string; created_at: string; trivia: number | null; picks: number; doomsday: number | null; mystery: number | null; battle: number | null };
 
 const toLocal = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 const nextId = (opts: Opt[]) => "abcdefgh".split("").find((c) => !opts.some((o) => o.id === c)) ?? "h";
@@ -72,7 +72,7 @@ function Login({ sb }: { sb: SB }) {
 function Panel({ sb }: { sb: SB }) {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"questions" | "state" | "trivia" | "images" | "stats" | "players">("stats");
+  const [tab, setTab] = useState<"questions" | "state" | "trivia" | "mystery" | "battle" | "stats" | "players">("stats");
   const call = useCallback(async <T,>(fn: string, args?: Record<string, unknown>) => {
     const { data, error } = await (sb as unknown as { rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: T; error: { message: string } | null }> }).rpc(fn, args);
     if (error) throw new Error(error.message);
@@ -98,14 +98,14 @@ function Panel({ sb }: { sb: SB }) {
           <button type="button" className="min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold" onClick={() => sb.auth.signOut()}>Çıkış</button>
         </div>
       </div>
-      {data && <p className="mb-4 text-xs text-muted">{data.players} oyuncu · {data.trivia} bilgi sorusu · {data.questions.filter((q) => q.answer).length}/{data.questions.filter((q) => q.active).length} doğru cevap seçili</p>}
+      {data && <p className="mb-4 text-xs text-muted">{data.players} oyuncu · {data.trivia} soru havuzda · {data.questions.filter((q) => q.answer).length}/{data.questions.filter((q) => q.active).length} doğru cevap seçili</p>}
       {error && <p className="mb-6 text-ember">{error}</p>}
       {data && (
         <>
           {/* Tabs: one scrollable row that stays at the top. */}
-          <div className="sticky top-0 z-20 -mx-4 mb-5 overflow-x-auto bg-[#0d0b0b]/95 px-4 py-2 backdrop-blur [scrollbar-width:none]">
+          <div className="sticky top-0 z-20 -mx-4 mb-5 overflow-x-auto bg-[#0a0d14]/95 px-4 py-2 backdrop-blur [scrollbar-width:none]">
             <div className="flex w-max gap-1.5">
-              {([["stats", "📊 İstatistik"], ["questions", "🔮 Tahmin"], ["state", "🔒 Kilit"], ["trivia", "❓ Bilgi"], ["images", "🖼 Görseller"], ["players", "👥 Oyuncular"]] as const).map(([k, l]) => (
+              {([["stats", "📊 İstatistik"], ["questions", "🔮 Tahmin"], ["state", "🔒 Kilit"], ["trivia", "❓ Soru havuzu"], ["mystery", "🌀 Mystery"], ["battle", "⚔️ Battle"], ["players", "👥 Oyuncular"]] as const).map(([k, l]) => (
                 <button key={k} type="button" onClick={() => setTab(k)} className={`min-h-11 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-colors ${tab === k ? "bg-gold text-black" : "bg-white/8 text-soft"}`}>{l}</button>
               ))}
             </div>
@@ -114,7 +114,8 @@ function Panel({ sb }: { sb: SB }) {
           {tab === "state" && <StateForm data={data} call={call} reload={load} />}
           {tab === "players" && <><Players call={call} /><Banned call={call} /></>}
           {tab === "trivia" && <TriviaTab call={call} sb={sb} />}
-          {tab === "images" && <ImagesTab sb={sb} call={call} />}
+          {tab === "mystery" && <ModeItemsTab key="mystery" call={call} mode="mystery" />}
+          {tab === "battle" && <ModeItemsTab key="battle" call={call} mode="battle" />}
           {tab === "stats" && <StatsTab call={call} />}
         </>
       )}
@@ -267,7 +268,7 @@ function Players({ call }: { call: Call }) {
     <div className="space-y-4">
       <input className="field" placeholder="Takma ad ara" value={q} onChange={(e) => setQ(e.target.value)} />
       <button className="btn btn-ghost !px-4 !py-2" onClick={() => {
-        const csv = ["takma_ad,kayit,tahmin,puan", ...rows.map((r) => [`"${r.nickname.replace(/"/g, '""')}"`, r.created_at.slice(0, 10), r.picks, r.trivia ?? 0].join(","))].join("\n");
+        const csv = ["takma_ad,kayit,tahmin,doomsday,mystery,survival,battle", ...rows.map((r) => [`"${r.nickname.replace(/"/g, '""')}"`, r.created_at.slice(0, 10), r.picks, r.doomsday ?? 0, r.mystery ?? 0, r.trivia ?? 0, r.battle ?? 0].join(","))].join("\n");
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "oyuncular.csv"; a.click();
       }}>CSV indir</button>
       <p className="text-xs text-muted">Bir takma adı silmek o oyuncunun tüm skorlarını ve tahminlerini siler; ad yeniden alınabilir hâle gelir.</p>
@@ -276,7 +277,7 @@ function Players({ call }: { call: Call }) {
         {rows.map((r) => (
           <li key={r.nickname} className="flex items-center gap-3 px-5 py-3 text-sm">
             <span className="min-w-0 flex-1 truncate font-semibold">{r.nickname}</span>
-            <span className="text-xs text-muted">{r.picks} tahmin · {r.trivia ?? 0} puan · {new Date(r.created_at).toLocaleDateString("tr-TR")}</span>
+            <span className="text-right text-xs text-muted">{r.picks} tahmin · {new Date(r.created_at).toLocaleDateString("tr-TR")}<span className="block">D {r.doomsday ?? "–"} · M {r.mystery ?? "–"} · S {r.trivia ?? "–"} · B {r.battle ?? "–"}</span></span>
             <button className="text-xs text-ember" onClick={async () => { if (confirm(`"${r.nickname}" silinsin mi?`)) { await call("admin_delete_player", { nick: r.nickname }); setMsg(`${r.nickname} silindi`); load(); } }}>Sil</button>
           </li>
         ))}

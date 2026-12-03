@@ -50,29 +50,45 @@ export function MfaGate({ sb }: { sb: SB }) {
 }
 
 /* ── Statistics ──────────────────────────────────────────────────────────────────────────────────────────────── */
-type Day = { day: string; players: number; trivia: number; daily: number; picks: number };
-type Stats = { days: Day[]; players: number; predictors: number; picks: number; trivia_players: number; trivia_avg: number; trivia_top: number; daily_today: number; daily_avg_today: number; streak_top: number };
-const SERIES = [["players", "Yeni oyuncu", "#ffd23f"], ["trivia", "Sonsuz mod oyunu", "#ec1d24"], ["daily", "Günlük oyun", "#2fe07c"], ["picks", "Tahmin işareti", "#1f6feb"]] as const;
+type ModeKey = "doomsday" | "mystery" | "survival" | "battle";
+type Day = { day: string; players: number; picks: number } & Record<ModeKey, number>;
+type ModeStat = { players: number; plays: number; avg: number; top: number; accuracy: number | null; streak: number };
+type Stats = { days: Day[]; players: number; predictors: number; picks: number; modes: Partial<Record<ModeKey, ModeStat>> };
+const MODE_INFO: [ModeKey, string, string][] = [["doomsday", "Doomsday Challenge", "#ef3b3b"], ["mystery", "Multiverse Mystery", "#9b6bff"], ["survival", "Survival Mode", "#3d8bff"], ["battle", "Battle Quiz", "#f0b429"]];
+const SERIES = [["players", "Yeni oyuncu", "#e8e2d6"], ...MODE_INFO.map(([k, l, c]) => [k, l, c]), ["picks", "Tahmin işareti", "#2fbf6b"]] as [keyof Day & string, string, string][];
 
 export function StatsTab({ call }: { call: Call }) {
-  const [s, setS] = useState<Stats | null>(null), [err, setErr] = useState(""), [series, setSeries] = useState<(typeof SERIES)[number][0]>("players");
+  const [s, setS] = useState<Stats | null>(null), [err, setErr] = useState(""), [series, setSeries] = useState<string>("players");
   useEffect(() => { call<Stats>("admin_stats").then(setS).catch((e) => setErr(e.message)); }, [call]);
   if (err) return <p className="text-ember">{err}</p>;
   if (!s) return <p className="text-muted">…</p>;
-  const tiles: [string, number | string][] = [
-    ["Toplam oyuncu", s.players], ["Tahmin yapan", s.predictors], ["Tahmin işareti", s.picks], ["Sonsuz modda skoru olan", s.trivia_players],
-    ["Sonsuz mod ortalama en iyi skor", s.trivia_avg], ["Sonsuz mod rekoru", s.trivia_top], ["Bugün günlük oynayan", s.daily_today],
-    ["Bugünün ortalaması (5 üzerinden)", s.daily_avg_today], ["En uzun seri", s.streak_top],
-  ];
   const [key, label, color] = SERIES.find((x) => x[0] === series)!;
-  const max = Math.max(1, ...s.days.map((d) => d[key]));
-  const total = s.days.reduce((a, d) => a + d[key], 0);
+  const val = (d: Day) => Number(d[key] ?? 0);
+  const max = Math.max(1, ...s.days.map(val));
+  const total = s.days.reduce((a, d) => a + val(d), 0);
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {tiles.map(([l, v]) => <div key={l} className="plate p-4"><p className="display text-4xl">{v}</p><p className="mt-1 text-xs text-muted">{l}</p></div>)}
+      <div className="grid grid-cols-3 gap-3">
+        {([["Toplam oyuncu", s.players], ["Tahmin yapan", s.predictors], ["Tahmin işareti", s.picks]] as const).map(([l, v]) => (
+          <div key={l} className="g-panel p-4"><p className="text-3xl font-extrabold tabular-nums">{v}</p><p className="mt-1 text-xs text-muted">{l}</p></div>
+        ))}
       </div>
-      <section className="plate p-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {MODE_INFO.map(([k, name, c]) => {
+          const m = s.modes[k];
+          const rows: [string, string | number][] = [["Oyuncu", m?.players ?? 0], ["Oynanan maç", m?.plays ?? 0], ["Rekor", m?.top ?? 0], ["Ortalama en iyi", m?.avg ?? 0],
+            ["İsabet", m?.accuracy != null ? `%${m.accuracy}` : "—"], ["En uzun seri", m?.streak ?? 0]];
+          return (
+            <section key={k} className="g-panel p-4" style={{ boxShadow: `inset 0 0 0 1px ${c}66` }}>
+              <p className="flex items-center gap-2 font-bold"><span className="h-4 w-1 rounded-full" style={{ background: c }} />{name}</p>
+              <dl className="mt-3 grid grid-cols-3 gap-2">
+                {rows.map(([l, v]) => <div key={l} className="rounded-lg bg-white/[0.04] px-2.5 py-2"><dt className="text-[0.65rem] text-muted">{l}</dt><dd className="text-lg font-extrabold tabular-nums">{v}</dd></div>)}
+              </dl>
+            </section>
+          );
+        })}
+      </div>
+      <section className="g-panel p-5">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {SERIES.map(([k, l, c]) => (
             <button key={k} onClick={() => setSeries(k)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${series === k ? "text-black" : "border-line-strong text-soft"}`} style={series === k ? { background: c, borderColor: c } : undefined}>{l}</button>
@@ -82,16 +98,142 @@ export function StatsTab({ call }: { call: Call }) {
         <svg viewBox="0 0 300 120" className="h-48 w-full" role="img" aria-label={`${label}, son 30 gün`}>
           {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} x1="0" x2="300" y1={110 - f * 100} y2={110 - f * 100} stroke="rgb(255 255 255 / .07)" />)}
           {s.days.map((d, i) => {
-            const h = (d[key] / max) * 100;
-            return <rect key={d.day} x={i * 10 + 1.5} y={110 - h} width="7" height={Math.max(h, 0.5)} fill={color} rx="1"><title>{`${d.day}: ${d[key]}`}</title></rect>;
+            const h = (val(d) / max) * 100;
+            return <rect key={d.day} x={i * 10 + 1.5} y={110 - h} width="7" height={Math.max(h, 0.5)} fill={color} rx="1"><title>{`${d.day}: ${val(d)}`}</title></rect>;
           })}
           <text x="0" y="119" fill="#77716b" fontSize="6">{s.days[0]?.day.slice(5)}</text>
           <text x="300" y="119" fill="#77716b" fontSize="6" textAnchor="end">bugün</text>
           <text x="300" y="8" fill="#77716b" fontSize="6" textAnchor="end">en çok {max}</text>
         </svg>
       </section>
-      <p className="text-xs text-muted">Yalnızca toplam sayılar tutulur; kimin ne zaman oynadığı kaydedilmez. Sayımlar bu güncellemeyle başladı.</p>
+      <p className="text-xs text-muted">Yalnızca toplam sayılar tutulur; kimin ne zaman oynadığı kaydedilmez. Doomsday, Mystery ve Battle maç sayımları bu güncellemeyle başladı; oyuncu, rekor ve isabet sayıları modların açıldığı günden beri tutuluyor.</p>
     </div>
+  );
+}
+
+/* ── Multiverse Mystery and Battle Quiz content ─────────────────────────────────────────────────────────────── */
+type MItem = { id: number | null; answer: number; active: boolean; asked: number; right: number;
+  data: { kind?: string; q_tr?: string; q_en?: string; clues_tr?: string[]; clues_en?: string[]; opts_tr: string[]; opts_en: string[] } };
+const KINDS: [string, string][] = [["char", "Karakter"], ["film", "Film"], ["event", "Olay"], ["place", "Yer"]];
+const mpct = (q: MItem) => (q.asked ? Math.round((q.right / q.asked) * 100) : null);
+
+export function ModeItemsTab({ call, mode }: { call: Call; mode: "mystery" | "battle" }) {
+  const [rows, setRows] = useState<MItem[]>([]), [msg, setMsg] = useState(""), [search, setSearch] = useState(""), [sort, setSort] = useState<"id" | "hard" | "easy">("id"), [editing, setEditing] = useState<number | "new" | null>(null);
+  const load = useCallback(() => call<MItem[]>("admin_mode_items", { m: mode }).then(setRows).catch((e) => setMsg(e.message)), [call, mode]);
+  useEffect(() => { load(); setEditing(null); }, [load]);
+  const text = (r: MItem) => mode === "mystery" ? (r.data.clues_tr ?? []).join(" ") : r.data.q_tr ?? "";
+  const shown = useMemo(() => {
+    const q = search.toLocaleLowerCase("tr");
+    const list = rows.filter((r) => !q || (text(r) + " " + r.data.opts_tr.join(" ")).toLocaleLowerCase("tr").includes(q));
+    if (sort === "id") return list;
+    return [...list].sort((a, b) => ((mpct(a) ?? 50) - (mpct(b) ?? 50)) * (sort === "hard" ? 1 : -1));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- text depends only on mode
+  }, [rows, search, sort, mode]);
+  const blank: MItem = mode === "mystery"
+    ? { id: null, answer: 0, active: true, asked: 0, right: 0, data: { kind: "char", clues_tr: ["", "", "", ""], clues_en: ["", "", "", ""], opts_tr: ["", "", "", ""], opts_en: ["", "", "", ""] } }
+    : { id: null, answer: 0, active: true, asked: 0, right: 0, data: { q_tr: "", q_en: "", opts_tr: ["", ""], opts_en: ["", ""] } };
+  const done = () => { setEditing(null); load(); };
+  return (
+    <div className="space-y-3">
+      <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ {mode === "mystery" ? "Yeni gizem" : "Yeni Battle turu"}</button>
+      <Input type="search" placeholder="🔎 Ara" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <Seg value={sort} onChange={setSort} options={[["id", "Sıraya göre"], ["hard", "En az bilinen"], ["easy", "En çok bilinen"]]} />
+      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length}. {mode === "mystery" ? "Her maçta 5 gizem rastgele seçilir." : "Her maçta 10 tur rastgele seçilir."} Yüzde, kaç kez doğru bilindiğini gösterir.</p>
+      {msg && <p className="text-sm text-doom">{msg}</p>}
+      {editing === "new" && <ModeItemEditor q={blank} mode={mode} call={call} done={done} />}
+      <ul className="space-y-2">
+        {shown.map((r) => editing === r.id ? <li key={r.id}><ModeItemEditor q={r} mode={mode} call={call} done={done} /></li> : (
+          <li key={r.id}>
+            <button type="button" onClick={() => setEditing(r.id)} className={`g-panel flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-white/5 ${r.active ? "" : "opacity-50"}`}>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 font-semibold leading-snug">{mode === "mystery" ? r.data.clues_tr?.[0] : r.data.q_tr}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {mode === "mystery" && <Chip>{KINDS.find((k) => k[0] === r.data.kind)?.[1] ?? r.data.kind}</Chip>}
+                  {!r.active && <Chip>Taslak</Chip>}
+                  <span className="text-xs text-muted">✓ {r.data.opts_tr[r.answer]}{mode === "battle" && <> · ✗ {r.data.opts_tr[1 - r.answer]}</>}</span>
+                </span>
+              </span>
+              <span className="w-14 shrink-0 text-right text-xs">
+                {mpct(r) === null ? <span className="text-muted">—</span> : <><b className="text-base">%{mpct(r)}</b>
+                  <span className="mt-1 block h-1 overflow-hidden rounded bg-white/10"><span className="block h-full bg-ok" style={{ width: `${mpct(r)}%` }} /></span>
+                  <span className="text-muted">{r.asked} kez</span></>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ModeItemEditor({ q, mode, call, done }: { q: MItem; mode: "mystery" | "battle"; call: Call; done: () => void }) {
+  const [v, setV] = useState(q), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const setData = (p: Partial<MItem["data"]>) => setV((x) => ({ ...x, data: { ...x.data, ...p } }));
+  const setAt = (k: "opts_tr" | "opts_en" | "clues_tr" | "clues_en", i: number, t: string) => setData({ [k]: (v.data[k] ?? []).map((o, n) => (n === i ? t : o)) });
+  const n = mode === "mystery" ? 4 : 2;
+  async function save() {
+    setBusy(true); setMsg("");
+    try { await call("admin_mode_item_save", { iid: v.id, m: mode, d: v.data, ans: v.answer, is_active: v.active }); done(); }
+    catch (e) { setMsg((e as Error).message === "item" ? (mode === "mystery" ? "Eksik alan var: iki dilde dört ipucu ve dört cevap gerekli." : "Eksik alan var: iki dilde soru ve iki taraf gerekli.") : (e as Error).message); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="g-panel space-y-5 px-4 pt-4 sm:px-5" style={{ boxShadow: `inset 0 0 0 1px ${mode === "mystery" ? "#9b6bff" : "#f0b429"}` }}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-bold">{q.id ? `#${q.id}` : mode === "mystery" ? "Yeni gizem" : "Yeni Battle turu"}</p>
+        <Toggle on={v.active} onChange={(active) => setV((x) => ({ ...x, active }))} label="Yayında" />
+      </div>
+      {mode === "mystery" ? (
+        <>
+          <Field label="Tür"><Seg value={v.data.kind ?? "char"} onChange={(kind) => setData({ kind })} options={KINDS} /></Field>
+          <div>
+            <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">İpuçları · en belirsizden en açığa</p>
+            <div className="space-y-3">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="rounded-xl border border-white/10 bg-black/25 p-3">
+                  <p className="mb-2 text-xs font-bold text-soft">İpucu {i + 1} · {["400", "300", "200", "100"][i]} puan</p>
+                  <div className="space-y-2">
+                    <Input placeholder={`İpucu ${i + 1} (Türkçe)`} value={v.data.clues_tr?.[i] ?? ""} onChange={(e) => setAt("clues_tr", i, e.target.value)} />
+                    <Input placeholder={`Clue ${i + 1} (English)`} value={v.data.clues_en?.[i] ?? ""} onChange={(e) => setAt("clues_en", i, e.target.value)} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <Field label="Soru · Türkçe"><Area value={v.data.q_tr ?? ""} onChange={(q_tr) => setData({ q_tr })} placeholder="ör. Hangisi daha önce vizyona girdi?" /></Field>
+          <Field label="Question · English"><Area value={v.data.q_en ?? ""} onChange={(q_en) => setData({ q_en })} placeholder="e.g. Which was released first?" /></Field>
+        </>
+      )}
+      <div>
+        <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-soft">{mode === "mystery" ? "Cevaplar" : "Taraflar"} · doğru olanı &quot;Doğru&quot; ile işaretle</p>
+        <div className="space-y-3">
+          {Array.from({ length: n }, (_, i) => {
+            const ok = v.answer === i;
+            return (
+              <div key={i} className={`rounded-xl border p-3 ${ok ? "border-ok bg-ok/10" : "border-white/10 bg-black/25"}`}>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="grid size-8 place-items-center rounded-md bg-white/10 text-sm font-black">{"ABCD"[i]}</span>
+                  <button type="button" onClick={() => setV((x) => ({ ...x, answer: i }))} className={`ml-auto min-h-9 rounded-lg px-3 text-xs font-bold ${ok ? "bg-ok text-black" : "bg-white/10 text-soft"}`}>{ok ? "✓ Doğru cevap" : "Doğru"}</button>
+                </div>
+                <div className="space-y-2">
+                  <Input placeholder={`${i + 1}. (Türkçe)`} value={v.data.opts_tr[i] ?? ""} onChange={(e) => setAt("opts_tr", i, e.target.value)} />
+                  <Input placeholder={`${i + 1}. (English)`} value={v.data.opts_en[i] ?? ""} onChange={(e) => setAt("opts_en", i, e.target.value)} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-xs text-muted">Sıra oyunda her seferinde karıştırılır.</p>
+      </div>
+      <SaveBar>
+        <button type="button" className="btn btn-gold flex-1 sm:flex-none" onClick={save} disabled={busy}>{busy ? "…" : "Kaydet"}</button>
+        <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-semibold text-soft" onClick={done}>Kapat</button>
+        {msg && <p className="w-full text-sm text-ember">{msg}</p>}
+      </SaveBar>
+    </section>
   );
 }
 
@@ -112,10 +254,10 @@ export function TriviaTab({ call, sb }: { call: Call; sb: SB }) {
   const blank: TQ = { id: null, diff: 2, q_tr: "", q_en: "", opts_tr: ["", "", "", ""], opts_en: ["", "", "", ""], answer: 0, active: true, asked: 0, right: 0, image: null };
   return (
     <div className="space-y-3">
-      <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni bilgi sorusu</button>
+      <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni soru</button>
       <Input type="search" placeholder="🔎 Soru ara" value={search} onChange={(e) => setSearch(e.target.value)} />
       <Seg value={sort} onChange={setSort} options={[["id", "Sıraya göre"], ["hard", "En az bilinen"], ["easy", "En çok bilinen"]]} />
-      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} soru. Yüzde, sorunun kaç kez doğru bilindiğini gösterir.</p>
+      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} soru. Doomsday Challenge ve Survival Mode bu havuzdan sorar. Yüzde, sorunun kaç kez doğru bilindiğini gösterir.</p>
       {msg && <p className="text-sm text-doom">{msg}</p>}
       {editing === "new" && <TriviaEditor q={blank} call={call} sb={sb} done={() => { setEditing(null); load(); }} />}
       <ul className="space-y-2">
@@ -195,13 +337,7 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
   );
 }
 
-/* ── Images ──────────────────────────────────────────────────────────────────────────────────────────────────── */
-const SLOTS = [
-  ["hero", "Ana sayfa · büyük kare", "Kırmızı bölümdeki eğik çerçeve. Kare görsel (en az 900×900)."],
-  ["daily", "Günlük meydan okuma kartı", "Sarı kartın arka planı. Yatay görsel."],
-  ["predict", "Tahmin modu kartı", "Kırmızı kartın arka planı. Yatay görsel."],
-  ["play", "Sonsuz mod kartı", "Koyu kartın arka planı. Yatay görsel."],
-] as const;
+/* ── Photo helpers ──────────────────────────────────────────────────────────────────────────────────────────── */
 const publicUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/site/${path}`;
 
 /** Shrinks a photo to at most 1600 px and re-encodes it as WebP in the browser, so pages stay fast. */
@@ -211,63 +347,6 @@ export async function prepare(file: File): Promise<Blob> {
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/webp", 0.84));
-}
-
-export function ImagesTab({ sb, call }: { sb: SB; call: Call }) {
-  const [paths, setPaths] = useState<Record<string, string>>({}), [busy, setBusy] = useState<string | null>(null), [msg, setMsg] = useState("");
-  const load = useCallback(async () => {
-    const { data } = await sb.from("site_images").select("slot, path");
-    setPaths(Object.fromEntries(((data ?? []) as { slot: string; path: string }[]).map((r) => [r.slot, r.path])));
-  }, [sb]);
-  useEffect(() => { load(); }, [load]);
-  async function upload(slot: string, file: File) {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setMsg("Yalnızca JPG, PNG ya da WebP."); return; }
-    if (file.size > 20 * 1024 * 1024) { setMsg("Dosya çok büyük (en fazla 20 MB)."); return; }
-    setBusy(slot); setMsg("");
-    try {
-      const blob = await prepare(file);
-      const path = `${slot}/${Date.now()}.webp`;
-      const { error } = await sb.storage.from("site").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
-      if (error) throw new Error(error.message);
-      await call("admin_set_image", { slot_name: slot, file_path: path });
-      if (paths[slot]) await sb.storage.from("site").remove([paths[slot]]);
-      setMsg("Yüklendi. Sitede en geç 30 saniye içinde görünür."); await load();
-    } catch (e) { setMsg("Yüklenemedi: " + (e as Error).message); } finally { setBusy(null); }
-  }
-  async function remove(slot: string) {
-    if (!confirm("Görsel kaldırılsın mı? Yerine tasarımın kendi çizimi görünür.")) return;
-    setBusy(slot);
-    try { await call("admin_set_image", { slot_name: slot, file_path: null }); if (paths[slot]) await sb.storage.from("site").remove([paths[slot]]); await load(); }
-    catch (e) { setMsg((e as Error).message); } finally { setBusy(null); }
-  }
-  return (
-    <div className="space-y-4">
-      <p className="text-xs text-muted">Yalnızca kullanma hakkın olan (telifsiz ya da sana ait) görselleri yükle. Görseller yüklenmeden önce tarayıcında küçültülüp WebP&apos;ye çevrilir.</p>
-      {msg && <p className="text-sm text-gold">{msg}</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {SLOTS.map(([slot, title, hint]) => (
-          <section key={slot} className="plate overflow-hidden">
-            <div className="relative aspect-video bg-black/40">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
-              {paths[slot] ? <img src={publicUrl(paths[slot])} alt="" className="size-full object-cover" /> : <p className="grid size-full place-items-center text-xs text-muted">Görsel yok: tasarımın çizimi görünüyor</p>}
-              {busy === slot && <div className="absolute inset-0 grid place-items-center bg-black/60 text-sm">Yükleniyor…</div>}
-            </div>
-            <div className="space-y-2 p-4">
-              <p className="font-bold">{title}</p>
-              <p className="text-xs text-muted">{hint}</p>
-              <div className="flex items-center gap-3">
-                <label className="btn btn-comic !px-4 !py-2 cursor-pointer">
-                  {paths[slot] ? "Değiştir" : "Yükle"}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(slot, f); }} />
-                </label>
-                {paths[slot] && <button className="text-xs text-ember" onClick={() => remove(slot)} disabled={!!busy}>Kaldır</button>}
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 /* ── Nickname filter ─────────────────────────────────────────────────────────────────────────────────────────── */
