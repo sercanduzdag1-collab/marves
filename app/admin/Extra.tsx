@@ -483,7 +483,7 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
 }
 
 function FighterEditor({ f, call, sb, done }: { f: Fighter; call: Call; sb: SB; done: () => void }) {
-  const [v, setV] = useState<Fighter>({ ...f, traits_tr: [0, 1, 2].map((i) => f.traits_tr[i] ?? ""), traits_en: [0, 1, 2].map((i) => f.traits_en[i] ?? "") });
+  const [v, setV] = useState<Fighter>({ ...f, stats: Object.fromEntries(([...FSTATS.map((x) => x[0]), "tier"] as FStat[]).map((k) => [k, f.stats[k] ?? 40])) as Fighter["stats"], traits_tr: [0, 1, 2].map((i) => f.traits_tr[i] ?? ""), traits_en: [0, 1, 2].map((i) => f.traits_en[i] ?? "") });
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const set = (p: Partial<Fighter>) => setV((x) => ({ ...x, ...p }));
   const setTrait = (k: "traits_tr" | "traits_en", i: number, t: string) => setV((x) => ({ ...x, [k]: x[k].map((o, n) => (n === i ? t : o)) }));
