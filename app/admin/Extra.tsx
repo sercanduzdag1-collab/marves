@@ -501,7 +501,7 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
     <div className="space-y-3">
       <div className="space-y-2 rounded-xl bg-white/[0.04] p-3 text-sm text-soft">
         <p>Her düelloda iki karakter ve bir özellik ya da &quot;teke tek kim kazanır&quot; (Genel güç) sorulur; doğru cevap puanı yüksek olandır. Cevaptan sonra oyuncu iki kartın tüm puanlarını görür.</p>
-        <p>Puanlar Marvel&apos;ın resmî güç tablosu ölçeğini izler: 1–7 basamak, burada <b>10 · 25 · 40 · 55 · 70 · 85 · 100</b>. Bir basamak 15 puandır. Özellik sorusu en az 12, Genel güç sorusu en az 30 puan (iki basamak) fark olunca sorulur; böylece yakın, tartışmalı eşleşmeler sorulmaz.</p>
+        <p>Puanlar 1–7 basamaklı bir ölçek izler, burada <b>10 · 25 · 40 · 55 · 70 · 85 · 100</b>. Bir basamak 15 puandır. Özellik sorusu en az 12, Genel güç sorusu en az 30 puan (iki basamak) fark olunca sorulur; böylece yakın, tartışmalı eşleşmeler sorulmaz.</p>
         <p>Filmler esas alınır. Karakterin kendi gücü ve hep taşıdığı donanımı (kalkan, zırh, çekiç) sayılır; Sonsuzluk Taşları gibi sonradan alınanlar sayılmaz.</p>
       </div>
       <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni karakter</button>
