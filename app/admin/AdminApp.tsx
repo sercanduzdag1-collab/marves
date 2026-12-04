@@ -5,7 +5,7 @@ import { createClient, type Session } from "@supabase/supabase-js";
 export type SB = ReturnType<typeof makeClient>;
 const makeClient = () => createClient(SUPABASE_URL, SUPABASE_KEY);
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
-import { Banned, dropOld, FightersTab, ImageField, MfaGate, ModeItemsTab, StatsTab, TriviaTab } from "./Extra";
+import { Banned, dropOld, FightersTab, ImageField, MfaGate, ModeItemsTab, SharpenBox, StatsTab, TriviaTab } from "./Extra";
 import { Area, Chip, Field, Input, SaveBar, Toggle } from "./ui";
 
 /**
@@ -159,6 +159,9 @@ function Questions({ data, call, reload, sb }: { data: Overview; call: Call; rel
   return (
     <div className="space-y-3">
       <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => { setAdding(true); setOpen("new"); }}>+ Yeni tahmin sorusu</button>
+      {/* Re-saves each question with its own text and options unchanged, so no prediction is touched. */}
+      <SharpenBox sb={sb} prefix="questions" done={reload} items={data.questions.filter((q) => q.id && q.image).map((q) => ({ image: q.image!,
+        save: (img: string) => call("admin_save_question", { qid: q.id, pos: q.position, tr: q.q_tr, en: q.q_en, opts: q.options, is_active: q.active, img }) }))} />
       {adding && open === "new" && <QuestionEditor q={blank} call={call} sb={sb} open onToggle={() => { setAdding(false); setOpen(null); }} reload={() => { setAdding(false); setOpen(null); reload(); }} />}
       {data.questions.map((q) => <QuestionEditor key={q.id} q={q} call={call} reload={reload} sb={sb} open={open === q.id} onToggle={() => setOpen(open === q.id ? null : q.id)} />)}
     </div>

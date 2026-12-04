@@ -117,7 +117,7 @@ export function Predictions({ locale, questions, state, stats: initial }: { loca
               </div>
               {q.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel; already sized
-                <img src={mediaUrl(q.image)} alt="" loading="lazy" className="mt-5 aspect-video w-full rounded-xl border border-line-strong object-cover" />
+                <img src={mediaUrl(q.image)} alt="" loading="lazy" decoding="async" style={{ objectPosition: "50% 30%" }} className="mx-auto mt-5 aspect-video w-full rounded-xl border border-line-strong object-cover lg:max-w-2xl" />
               )}
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {q.options.map((o) => {

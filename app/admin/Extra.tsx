@@ -435,6 +435,56 @@ type Fighter = { id: number | null; name_tr: string; name_en: string; title_tr: 
   stats: Record<FStat, number>; traits_tr: string[]; traits_en: string[]; active: boolean };
 const ftotal = (f: Fighter) => f.stats.tier ?? 0;
 
+/** Pixel sizes of stored photos, measured once each in the browser. */
+function usePhotoDims(images: string[]) {
+  const [dims, setDims] = useState<Record<string, [number, number]>>({});
+  const key = images.join("|");
+  useEffect(() => {
+    for (const image of images) if (!dims[image]) photoSize(publicUrl(image)).then((d) => setDims((x) => ({ ...x, [image]: d }))).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measure each new photo once
+  }, [key]);
+  return dims;
+}
+
+/**
+ * Finds the low-resolution photos among `items` and, on request, scales each one up to MIN with sharpening,
+ * uploads it as a new file and points its row at it. Old files are kept.
+ */
+export function SharpenBox({ sb, items, prefix, done }: { sb: SB; items: { image: string; save: (path: string) => Promise<unknown> }[]; prefix: "fighters" | "questions" | "trivia"; done: () => void }) {
+  const dims = usePhotoDims(items.map((i) => i.image)), [fix, setFix] = useState<{ done: number; total: number; err: number } | null>(null);
+  const lowRes = items.filter((i) => dims[i.image] && Math.max(...dims[i.image]) < GOOD);
+  async function sharpenAll() {
+    if (!confirm(`${lowRes.length} düşük çözünürlüklü fotoğraf büyütülüp netleştirilecek. Eski dosyalar silinmez. Devam edilsin mi?`)) return;
+    setFix({ done: 0, total: lowRes.length, err: 0 });
+    for (const it of lowRes) {
+      try {
+        const src = await (await fetch(publicUrl(it.image), { cache: "no-store" })).blob();
+        const p = await preparePhoto(src);
+        const path = `${prefix}/${Date.now()}.${p.ext}`;
+        const { error } = await sb.storage.from("site").upload(path, p.blob, { contentType: p.type, cacheControl: "31536000", upsert: false });
+        if (error) throw new Error(error.message);
+        await it.save(path);
+        setFix((x) => x && { ...x, done: x.done + 1 });
+      } catch { setFix((x) => x && { ...x, done: x.done + 1, err: x.err + 1 }); }
+    }
+    done();
+  }
+  if (!lowRes.length && !fix) return null;
+  return (
+    <div className="rounded-xl border border-ember/40 bg-ember/10 p-3 text-sm">
+      {fix ? (
+        <p>{fix.done < fix.total ? `Netleştiriliyor… ${fix.done}/${fix.total}` : `Bitti: ${fix.total - fix.err} fotoğraf netleştirildi${fix.err ? `, ${fix.err} tanesinde hata oldu` : ""}.`}</p>
+      ) : (
+        <>
+          <p><b>{lowRes.length}</b> fotoğraf düşük çözünürlüklü (uzun kenarı {GOOD} pikselden kısa); tablet ve bilgisayarda bulanık görünebilir.</p>
+          <p className="mt-1 text-xs text-soft">En iyisi daha büyük bir fotoğraf yüklemek. Hemen bir iyileştirme için: fotoğraflar 1600 piksele kaliteli biçimde büyütülüp hafifçe netleştirilir. Eski dosyalar silinmez.</p>
+          <button type="button" className="btn btn-comic mt-2 !px-4 !py-2" onClick={sharpenAll}>Hepsini netleştir</button>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
   const [rows, setRows] = useState<Fighter[]>([]), [msg, setMsg] = useState(""), [search, setSearch] = useState(""),
     [only, setOnly] = useState<"all" | "nophoto" | "draft">("all"), [editing, setEditing] = useState<number | "new" | null>(null);
@@ -446,28 +496,7 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
     stats: { power: 40, speed: 40, durability: 40, intellect: 40, combat: 40, energy: 10, tier: 40 } };
   const done = () => { setEditing(null); load(); };
   const noPhoto = rows.filter((r) => !r.image).length;
-  const [dims, setDims] = useState<Record<string, [number, number]>>({}), [fix, setFix] = useState<{ done: number; total: number; err: number } | null>(null);
-  useEffect(() => {
-    for (const r of rows) if (r.image && !dims[r.image]) photoSize(publicUrl(r.image)).then((d) => setDims((x) => ({ ...x, [r.image!]: d }))).catch(() => {});
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- measure each new photo once
-  }, [rows]);
-  const lowRes = rows.filter((r) => r.image && dims[r.image] && Math.max(...dims[r.image]) < GOOD);
-  async function sharpenAll() {
-    if (!confirm(`${lowRes.length} düşük çözünürlüklü fotoğraf büyütülüp netleştirilecek. Eski dosyalar silinmez. Devam edilsin mi?`)) return;
-    setFix({ done: 0, total: lowRes.length, err: 0 });
-    for (const r of lowRes) {
-      try {
-        const src = await (await fetch(publicUrl(r.image!), { cache: "no-store" })).blob();
-        const p = await preparePhoto(src);
-        const path = `fighters/${Date.now()}.${p.ext}`;
-        const { error } = await sb.storage.from("site").upload(path, p.blob, { contentType: p.type, cacheControl: "31536000", upsert: false });
-        if (error) throw new Error(error.message);
-        await call("admin_fighter_save", { fid: r.id, d: { ...r, image: path }, is_active: r.active });
-        setFix((x) => x && { ...x, done: x.done + 1 });
-      } catch { setFix((x) => x && { ...x, done: x.done + 1, err: x.err + 1 }); }
-    }
-    load();
-  }
+  const dims = usePhotoDims(rows.flatMap((r) => (r.image ? [r.image] : [])));
   return (
     <div className="space-y-3">
       <div className="space-y-2 rounded-xl bg-white/[0.04] p-3 text-sm text-soft">
@@ -479,19 +508,7 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
       <Input type="search" placeholder="🔎 Ara" value={search} onChange={(e) => setSearch(e.target.value)} />
       <Seg value={only} onChange={setOnly} options={[["all", "Hepsi"], ["nophoto", `Fotoğrafsız (${noPhoto})`], ["draft", "Taslak"]]} />
       <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} karakter. Fotoğrafı olmayan karakter oyunda baş harfleriyle görünür. En iyi sonuç için dikey, en az 1200×1600 piksel fotoğraf yükleyin.</p>
-      {(lowRes.length > 0 || fix) && (
-        <div className="rounded-xl border border-ember/40 bg-ember/10 p-3 text-sm">
-          {fix ? (
-            <p>{fix.done < fix.total ? `Netleştiriliyor… ${fix.done}/${fix.total}` : `Bitti: ${fix.total - fix.err} fotoğraf netleştirildi${fix.err ? `, ${fix.err} tanesinde hata oldu` : ""}.`}</p>
-          ) : (
-            <>
-              <p><b>{lowRes.length}</b> fotoğraf düşük çözünürlüklü (uzun kenarı {GOOD} pikselden kısa); tablet ve bilgisayarda bulanık görünebilir.</p>
-              <p className="mt-1 text-xs text-soft">En iyisi daha büyük bir fotoğraf yüklemek. Hemen bir iyileştirme için: fotoğraflar 1600 piksele kaliteli biçimde büyütülüp hafifçe netleştirilir. Eski dosyalar silinmez.</p>
-              <button type="button" className="btn btn-comic mt-2 !px-4 !py-2" onClick={sharpenAll}>Hepsini netleştir</button>
-            </>
-          )}
-        </div>
-      )}
+      <SharpenBox sb={sb} items={rows.filter((r) => r.image).map((r) => ({ image: r.image!, save: (image: string) => call("admin_fighter_save", { fid: r.id, d: { ...r, image }, is_active: r.active }) }))} prefix="fighters" done={load} />
       {msg && <p className="text-sm text-doom">{msg}</p>}
       {editing === "new" && <FighterEditor f={blank} call={call} sb={sb} done={done} />}
       <ul className="grid gap-2 sm:grid-cols-2">
