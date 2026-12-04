@@ -231,7 +231,7 @@ export function Arena({ locale, mode, vs: vsParam }: { locale: Locale; mode: Are
   };
 
   return (
-    <div style={accent} className="mx-auto max-w-2xl pt-6 pb-10">
+    <div style={accent} className={`mx-auto max-w-2xl pt-6 pb-10 ${mode === "battle" ? "lg:max-w-3xl" : ""}`}>
       <div className="flex items-center justify-between gap-3">
         {back}
         <span lang="en" className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: ACCENT[mode] }}>{info.name}</span>
@@ -336,7 +336,7 @@ function FighterCard({ c, i, locale, state, disabled, onPick, pickLabel }: {
       <span className="relative block aspect-[3/4] w-full overflow-hidden bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--accent)_35%,#1a2234),#0c1018_75%)]">
         {c.img
           // eslint-disable-next-line @next/next/no-img-element -- uploaded in the panel, served from storage
-          ? <img src={mediaUrl(c.img)} alt="" className="size-full object-cover transition-transform duration-500 group-enabled:group-hover:scale-[1.04]" />
+          ? <img src={mediaUrl(c.img)} alt="" decoding="async" className="size-full object-cover transition-transform duration-500 group-enabled:group-hover:scale-[1.03]" style={{ objectPosition: "50% 20%" }} />
           : <span className="grid size-full place-items-center text-5xl font-black tracking-tight text-white/25 sm:text-6xl" aria-hidden>{initials}</span>}
         <span className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,transparent,rgb(12_16_24/.95))]" />
         {state === "right" && <span className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-[#2fbf6b] text-lg font-black text-black">✓</span>}

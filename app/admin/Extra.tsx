@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SUPABASE_URL } from "@/lib/env";
+import { GOOD, photoSize, preparePhoto } from "./photo";
 import type { Call, SB } from "./AdminApp";
 import { Area, Chip, Field, Input, SaveBar, Seg, Toggle } from "./ui";
 import { CATEGORIES as CATS } from "@/lib/categories";
@@ -341,13 +342,6 @@ function TriviaEditor({ q, call, sb, done }: { q: TQ; call: Call; sb: SB; done: 
 const publicUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/site/${path}`;
 
 /** Shrinks a photo to at most 1600 px and re-encodes it as WebP in the browser, so pages stay fast. */
-export async function prepare(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/webp", 0.84));
-}
 
 /* ── Nickname filter ─────────────────────────────────────────────────────────────────────────────────────────── */
 export function Banned({ call }: { call: Call }) {
@@ -383,27 +377,34 @@ export function Banned({ call }: { call: Call }) {
 
 /* ── A photo for a question: uploaded at once, kept in the form until the question is saved ─────────────────────── */
 export function ImageField({ sb, prefix, value, onChange, hint, portrait }: { sb: SB; prefix: "trivia" | "questions" | "fighters"; value: string | null; onChange: (path: string | null) => void; hint?: string; portrait?: boolean }) {
-  const [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [note, setNote] = useState(""), [dims, setDims] = useState<[number, number] | null>(null);
+  useEffect(() => { setDims(null); if (value) photoSize(publicUrl(value)).then(setDims).catch(() => {}); }, [value]);
   async function pick(file: File) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setMsg("Yalnızca JPG, PNG ya da WebP."); return; }
-    if (file.size > 20 * 1024 * 1024) { setMsg("Dosya çok büyük (en fazla 20 MB)."); return; }
-    setBusy(true); setMsg("");
+    if (file.size > 25 * 1024 * 1024) { setMsg("Dosya çok büyük (en fazla 25 MB)."); return; }
+    setBusy(true); setMsg(""); setNote("");
     try {
-      const path = `${prefix}/${Date.now()}.webp`;
-      const { error } = await sb.storage.from("site").upload(path, await prepare(file), { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+      const p = await preparePhoto(file);
+      const path = `${prefix}/${Date.now()}.${p.ext}`;
+      const { error } = await sb.storage.from("site").upload(path, p.blob, { contentType: p.type, cacheControl: "31536000", upsert: false });
       if (error) throw new Error(error.message);
+      setNote(p.upscaled
+        ? `Kaynak küçüktü (${p.from.join("×")}); ${p.to.join("×")} piksele büyütülüp netleştirildi. Daha büyük bir fotoğraf (en az ${portrait ? "1200×1600" : "1600 piksel genişlik"}) her zaman daha net olur.`
+        : p.from[0] === p.to[0] ? `${p.to.join("×")} piksel, olduğu gibi yüklendi.` : `${p.from.join("×")} → ${p.to.join("×")} piksel, yüksek kaliteyle küçültüldü.`);
       onChange(path);
     } catch (e) { setMsg("Yüklenemedi: " + (e as Error).message); } finally { setBusy(false); }
   }
+  const low = dims && Math.max(...dims) < GOOD;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-dashed border-white/20 p-3 sm:flex-row sm:items-center">
       <div className={`relative grid w-full shrink-0 place-items-center overflow-hidden rounded-lg bg-black/40 text-[0.65rem] text-muted ${portrait ? "aspect-[3/4] max-w-40 sm:w-32" : "aspect-video sm:w-40"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
-        {value ? <img src={publicUrl(value)} alt="" className="size-full object-cover" /> : "Fotoğraf yok"}
-        {busy && <span className="absolute inset-0 grid place-items-center bg-black/70 text-xs text-fg">Yükleniyor…</span>}
+        {value ? <img src={publicUrl(value)} alt="" className="size-full object-cover" style={portrait ? { objectPosition: "50% 20%" } : undefined} /> : "Fotoğraf yok"}
+        {busy && <span className="absolute inset-0 grid place-items-center bg-black/70 text-xs text-fg">Hazırlanıyor…</span>}
       </div>
       <div className="space-y-2">
         <p className="text-xs text-muted">{hint ?? "İsteğe bağlı: soruda gösterilecek fotoğraf (yatay olması iyi olur). Telifsiz ya da sana ait olmalı."}</p>
+        {dims && <p className={`text-xs ${low ? "text-ember" : "text-ok"}`}>{dims.join("×")} piksel{low ? " · düşük çözünürlük, tablet ve bilgisayarda bulanık görünebilir" : " · yeterli çözünürlük"}</p>}
         <div className="flex items-center gap-3">
           <label className="btn btn-comic !px-4 !py-2 cursor-pointer">
             {value ? "Değiştir" : "Fotoğraf ekle"}
@@ -411,6 +412,7 @@ export function ImageField({ sb, prefix, value, onChange, hint, portrait }: { sb
           </label>
           {value && <button type="button" className="text-xs text-ember" onClick={() => onChange(null)}>Kaldır</button>}
         </div>
+        {note && <p className="text-xs text-soft">{note}</p>}
         {msg && <p className="text-xs text-ember">{msg}</p>}
       </div>
     </div>
@@ -444,6 +446,28 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
     stats: { power: 40, speed: 40, durability: 40, intellect: 40, combat: 40, energy: 10, tier: 40 } };
   const done = () => { setEditing(null); load(); };
   const noPhoto = rows.filter((r) => !r.image).length;
+  const [dims, setDims] = useState<Record<string, [number, number]>>({}), [fix, setFix] = useState<{ done: number; total: number; err: number } | null>(null);
+  useEffect(() => {
+    for (const r of rows) if (r.image && !dims[r.image]) photoSize(publicUrl(r.image)).then((d) => setDims((x) => ({ ...x, [r.image!]: d }))).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measure each new photo once
+  }, [rows]);
+  const lowRes = rows.filter((r) => r.image && dims[r.image] && Math.max(...dims[r.image]) < GOOD);
+  async function sharpenAll() {
+    if (!confirm(`${lowRes.length} düşük çözünürlüklü fotoğraf büyütülüp netleştirilecek. Eski dosyalar silinmez. Devam edilsin mi?`)) return;
+    setFix({ done: 0, total: lowRes.length, err: 0 });
+    for (const r of lowRes) {
+      try {
+        const src = await (await fetch(publicUrl(r.image!), { cache: "no-store" })).blob();
+        const p = await preparePhoto(src);
+        const path = `fighters/${Date.now()}.${p.ext}`;
+        const { error } = await sb.storage.from("site").upload(path, p.blob, { contentType: p.type, cacheControl: "31536000", upsert: false });
+        if (error) throw new Error(error.message);
+        await call("admin_fighter_save", { fid: r.id, d: { ...r, image: path }, is_active: r.active });
+        setFix((x) => x && { ...x, done: x.done + 1 });
+      } catch { setFix((x) => x && { ...x, done: x.done + 1, err: x.err + 1 }); }
+    }
+    load();
+  }
   return (
     <div className="space-y-3">
       <div className="space-y-2 rounded-xl bg-white/[0.04] p-3 text-sm text-soft">
@@ -454,7 +478,20 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
       <button type="button" className="btn btn-gold w-full sm:w-auto" onClick={() => setEditing("new")}>+ Yeni karakter</button>
       <Input type="search" placeholder="🔎 Ara" value={search} onChange={(e) => setSearch(e.target.value)} />
       <Seg value={only} onChange={setOnly} options={[["all", "Hepsi"], ["nophoto", `Fotoğrafsız (${noPhoto})`], ["draft", "Taslak"]]} />
-      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} karakter. Fotoğrafı olmayan karakter oyunda baş harfleriyle görünür.</p>
+      <p className="text-xs text-muted">{rows.filter((r) => r.active).length} yayında / {rows.length} karakter. Fotoğrafı olmayan karakter oyunda baş harfleriyle görünür. En iyi sonuç için dikey, en az 1200×1600 piksel fotoğraf yükleyin.</p>
+      {(lowRes.length > 0 || fix) && (
+        <div className="rounded-xl border border-ember/40 bg-ember/10 p-3 text-sm">
+          {fix ? (
+            <p>{fix.done < fix.total ? `Netleştiriliyor… ${fix.done}/${fix.total}` : `Bitti: ${fix.total - fix.err} fotoğraf netleştirildi${fix.err ? `, ${fix.err} tanesinde hata oldu` : ""}.`}</p>
+          ) : (
+            <>
+              <p><b>{lowRes.length}</b> fotoğraf düşük çözünürlüklü (uzun kenarı {GOOD} pikselden kısa); tablet ve bilgisayarda bulanık görünebilir.</p>
+              <p className="mt-1 text-xs text-soft">En iyisi daha büyük bir fotoğraf yüklemek. Hemen bir iyileştirme için: fotoğraflar 1600 piksele kaliteli biçimde büyütülüp hafifçe netleştirilir. Eski dosyalar silinmez.</p>
+              <button type="button" className="btn btn-comic mt-2 !px-4 !py-2" onClick={sharpenAll}>Hepsini netleştir</button>
+            </>
+          )}
+        </div>
+      )}
       {msg && <p className="text-sm text-doom">{msg}</p>}
       {editing === "new" && <FighterEditor f={blank} call={call} sb={sb} done={done} />}
       <ul className="grid gap-2 sm:grid-cols-2">
@@ -463,13 +500,14 @@ export function FightersTab({ call, sb }: { call: Call; sb: SB }) {
             <button type="button" onClick={() => setEditing(r.id)} className={`g-panel flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-white/5 ${r.active ? "" : "opacity-50"}`}>
               <span className="grid aspect-[3/4] w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-black/40 text-sm font-black text-white/30">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the stored file */}
-                {r.image ? <img src={publicUrl(r.image)} alt="" className="size-full object-cover" /> : r.name_tr.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
+                {r.image ? <img src={publicUrl(r.image)} alt="" className="size-full object-cover" style={{ objectPosition: "50% 20%" }} /> : r.name_tr.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{r.name_tr}</span>
                 <span className="block truncate text-xs text-muted">{r.title_tr}</span>
                 <span className="mt-1 flex flex-wrap gap-1.5">
                   {!r.image && <Chip tone="bg-ember/20 text-ember">Fotoğraf yok</Chip>}
+                  {r.image && dims[r.image] && Math.max(...dims[r.image]) < GOOD && <Chip tone="bg-ember/20 text-ember">Düşük çözünürlük</Chip>}
                   {!r.active && <Chip>Taslak</Chip>}
                 </span>
               </span>
